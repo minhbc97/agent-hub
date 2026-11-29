@@ -119,6 +119,25 @@ assert.ok(db.listMessages(ws.id).some((m) => m.body.includes('not part of the ta
 git(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '-q', '--no-edit', taskBranch(second));
 assert.ok(existsSync(resolve(repo, 'other.txt')));
 
+// A detached checkout (the lead's worktree holds the default branch) does not hold new tasks back on old code.
+const branchName = git(repo, 'branch', '--show-current');
+git(repo, 'update-ref', `refs/remotes/origin/${branchName}`, 'HEAD');
+git(repo, 'symbolic-ref', 'refs/remotes/origin/HEAD', `refs/remotes/origin/${branchName}`);
+git(repo, 'checkout', '-q', '--detach');
+const leadTree = resolve(dataDir, 'lead-tree');
+git(repo, 'worktree', 'add', '-q', leadTree, branchName);
+writeFileSync(resolve(leadTree, 'merged.txt'), 'merged\n');
+git(leadTree, 'add', '-A');
+git(leadTree, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'lead merge');
+const fresh = wfe.startTask(
+  db.createTask({ workspaceId: ws.id, title: 'fresh', body: '[write fresh.txt]', assigneeId: dev.id }),
+);
+await settle();
+assert.equal(db.getTask(fresh.id)!.baseCommit, git(repo, 'rev-parse', `refs/heads/${branchName}`));
+assert.ok(existsSync(resolve(devTree, 'merged.txt')));
+git(repo, 'worktree', 'remove', '--force', leadTree);
+git(repo, 'checkout', '-q', branchName);
+
 // Waiting mail of two tasks cannot share one turn: the folder is at one task's code at a time.
 db.updateAgent(dev.id, { paused: true });
 const pair = ['x', 'y'].map((name) =>

@@ -72,6 +72,22 @@ async function saveLeftovers(cwd: string, agentName: string): Promise<string | n
   return saveAside(cwd, agentName, head);
 }
 
+/**
+ * Where a new task starts: the human's checked-out branch, or, when their checkout is detached (e.g. because the
+ * lead's worktree holds the default branch), the local tip of the remote's default branch, so merges the lead made
+ * there are in the new task.
+ */
+async function newTaskBase(repo: string): Promise<string> {
+  const head = (await git(repo, 'rev-parse', 'HEAD')).trim();
+  const isOnBranch = !!(await git(repo, 'symbolic-ref', '-q', 'HEAD').catch(() => '')).trim();
+  if (isOnBranch) return head;
+  const remoteHead = (
+    await git(repo, 'symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD').catch(() => '')
+  ).trim();
+  const name = remoteHead.replace(/^origin\//, '');
+  return (name && (await commitOf(repo, `refs/heads/${name}`))) || head;
+}
+
 /** Put the worktree on the task's code. Returns what the agent should know about it. */
 export async function enterTask(repo: string, cwd: string, agentName: string, task: Task): Promise<string> {
   const branch = taskBranch(task);
@@ -79,7 +95,7 @@ export async function enterTask(repo: string, cwd: string, agentName: string, ta
   let tip = await commitOf(cwd, refOf(branch));
   const isNew = !tip;
   if (!tip) {
-    tip = (await git(repo, 'rev-parse', 'HEAD')).trim();
+    tip = await newTaskBase(repo);
     base = tip;
     await git(cwd, 'update-ref', refOf(branch), tip);
     updateTask(task.id, { baseCommit: base });
