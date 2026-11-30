@@ -11,7 +11,7 @@ process.env.HUB_DATA = dataDir;
 const db = await import('../src/server/db.ts');
 const bus = await import('../src/server/bus.ts');
 const wfe = await import('../src/server/workflow.ts');
-const { taskBranch, taskChanges } = await import('../src/server/task-branch.ts');
+const { enterTask, leaveTask, taskBranch, taskChanges } = await import('../src/server/task-branch.ts');
 
 const repo = resolve(dataDir, 'repo');
 const trees = resolve(dataDir, 'trees');
@@ -138,6 +138,25 @@ assert.ok(existsSync(resolve(devTree, 'merged.txt')));
 git(repo, 'worktree', 'remove', '--force', leadTree);
 git(repo, 'checkout', '-q', branchName);
 
+// Newer code reaches a task that has no changes yet; a task with changes keeps its base and is told what it lacks.
+const untouched = db.createTask({ workspaceId: ws.id, title: 'untouched', assigneeId: dev.id });
+const started = db.createTask({ workspaceId: ws.id, title: 'started', assigneeId: dev.id });
+await enterTask(repo, devTree, 'dev', untouched);
+await enterTask(repo, devTree, 'dev', started);
+writeFileSync(resolve(devTree, 'started.txt'), 'started\n');
+await leaveTask(devTree, 'dev', db.getTask(started.id)!);
+const startedBase = db.getTask(started.id)!.baseCommit;
+writeFileSync(resolve(repo, 'main.txt'), 'three\n');
+commit('third');
+const untouchedNote = await enterTask(repo, devTree, 'dev', db.getTask(untouched.id)!);
+assert.equal(db.getTask(untouched.id)!.baseCommit, git(repo, 'rev-parse', 'HEAD'));
+assert.equal(readFileSync(resolve(devTree, 'main.txt'), 'utf8'), 'three\n');
+assert.doesNotMatch(untouchedNote, /does not include/);
+const startedNote = await enterTask(repo, devTree, 'dev', db.getTask(started.id)!);
+assert.equal(db.getTask(started.id)!.baseCommit, startedBase);
+assert.ok(existsSync(resolve(devTree, 'started.txt')));
+assert.match(startedNote, /has 1 commits this task does not include/);
+
 // Waiting mail of two tasks cannot share one turn: the folder is at one task's code at a time.
 db.updateAgent(dev.id, { paused: true });
 const pair = ['x', 'y'].map((name) =>
@@ -189,7 +208,6 @@ assert.equal(db.getTask(handed.id)!.status, TASK_STATUS.done, 'QA finishing clos
 assert.match(db.getTask(handed.id)!.result, /reviewer sees .*handed\.txt/);
 
 // After a restart, what an interrupted turn left in a folder on the task's code is kept on the task.
-const { enterTask } = await import('../src/server/task-branch.ts');
 const interruptedTurn = (title: string, agent: typeof dev, tree: string) => {
   const task = db.createTask({ workspaceId: ws.id, title, assigneeId: agent.id, status: TASK_STATUS.doing });
   db.createMessage({

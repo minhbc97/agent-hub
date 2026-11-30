@@ -113,7 +113,9 @@ qua ref git `refs/agent-hub/<key>-<id>` (`src/server/task-branch.ts`):
 4. Người xem diff ở task và tự `git merge agent-hub/<key>-<id>`. Hub không merge, không push, không xoá ref.
 
 Ref nằm ngoài `refs/heads` để không bị dời khi người đang checkout và `git push --all` không đẩy lên. Giới hạn: task con
-bắt đầu từ `HEAD` của repo, chưa thấy code chưa merge của task khác; task cũ không tự rebase.
+bắt đầu từ `HEAD` của repo, chưa thấy code chưa merge của task khác. Task chưa có commit riêng tự theo code mới nhất
+mỗi lượt. Task đã có commit riêng không tự rebase; lời dặn đầu lượt báo agent số commit task đang thiếu để agent báo
+người rebase, thay vì tự dời worktree (hub sẽ đưa về lại).
 
 ## Session và sổ bàn giao
 

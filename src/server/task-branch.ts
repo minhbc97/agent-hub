@@ -91,24 +91,29 @@ async function newTaskBase(repo: string): Promise<string> {
 /** Put the worktree on the task's code. Returns what the agent should know about it. */
 export async function enterTask(repo: string, cwd: string, agentName: string, task: Task): Promise<string> {
   const branch = taskBranch(task);
-  let base = task.baseCommit;
-  let tip = await commitOf(cwd, refOf(branch));
-  const isNew = !tip;
-  if (!tip) {
-    tip = await newTaskBase(repo);
-    base = tip;
+  const latest = await newTaskBase(repo);
+  const savedTip = await commitOf(cwd, refOf(branch));
+  // A task with no changes of its own loses nothing by following newer code, so it never holds agents on old code.
+  const isMoved = !savedTip || (savedTip === task.baseCommit && savedTip !== latest);
+  const tip = isMoved ? latest : savedTip;
+  const base = isMoved ? latest : task.baseCommit;
+  if (isMoved) {
     await git(cwd, 'update-ref', refOf(branch), tip);
     updateTask(task.id, { baseCommit: base });
   }
+  const behind = Number((await git(cwd, 'rev-list', '--count', `${tip}..${latest}`)).trim());
   // Changes left on the same task's own tip belong to the task, so they stay where they are.
   let saved: string | null = null;
-  if (isNew || (await commitOf(cwd, 'HEAD')) !== tip) {
+  if (isMoved || (await commitOf(cwd, 'HEAD')) !== tip) {
     saved = await saveLeftovers(cwd, agentName);
     await git(cwd, 'checkout', '--quiet', '--detach', tip);
   }
   return [
     `[Workspace: this folder is at the code of ${task.key}, with earlier steps' changes. All of them: git diff ${base}.`,
     'The hub saves your changes when the turn ends, so you do not need to commit. Stay on the current commit.',
+    behind
+      ? `The repo's newest code has ${behind} commits this task does not include. Do not move this folder to get them: the hub puts it back on the task's code every turn. If the task needs them, say so in your report so a human can rebase the task.`
+      : '',
     saved ? `Unsaved work found here earlier was kept as ${saved}.` : '',
   ]
     .filter(Boolean)
