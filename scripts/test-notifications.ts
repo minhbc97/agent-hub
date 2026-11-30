@@ -115,4 +115,22 @@ assert.equal(firstDiff.length, 1);
 assert.deepEqual(diffNotifications(next, next, USER_ID), []);
 assert.equal(JSON.stringify(firstDiff).includes('PRIVATE'), false);
 
+// A turn's plain reply is an answer only when the human started the turn.
+const userAsk = message({ id: 'ask', fromId: USER_ID, toId: agentId, status: MESSAGE_STATUS.delivered });
+const leadAsk = message({ id: 'lead-ask', fromId: 'agent-2', toId: agentId, status: MESSAGE_STATUS.delivered });
+const turnReply = (parentId: string) =>
+  message({ id: `reply-${parentId}`, act: ACT.reply, toId: USER_ID, status: MESSAGE_STATUS.delivered, parentId });
+assert.deepEqual(kinds(snapshot([userAsk]), snapshot([userAsk, turnReply('ask')])), [NOTIFICATION_KIND.agentReply]);
+assert.deepEqual(kinds(snapshot([leadAsk]), snapshot([leadAsk, turnReply('lead-ask')])), []);
+
+// One notice per task: its status change covers mail about it in the same update.
+const doneReport = message({ act: ACT.done, toId: USER_ID, status: MESSAGE_STATUS.delivered, taskId: 'task-1' });
+assert.deepEqual(kinds(snapshot([], [task()]), snapshot([doneReport], [task({ status: TASK_STATUS.done })])), [
+  NOTIFICATION_KIND.taskDone,
+]);
+const question = message({ act: ACT.needsHuman, toId: USER_ID, status: MESSAGE_STATUS.held, taskId: 'task-1' });
+assert.deepEqual(kinds(snapshot([], [task()]), snapshot([question], [task({ status: TASK_STATUS.blocked })])), [
+  NOTIFICATION_KIND.taskBlocked,
+]);
+
 console.log('Notification diff tests passed');

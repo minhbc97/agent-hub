@@ -41,6 +41,8 @@ function notificationBody(kind: NotificationKind, itemTitle: string, agent: stri
     [NOTIFICATION_KIND.messageFailed]: 'messageFailed',
     [NOTIFICATION_KIND.quotaHold]: 'quotaHold',
   };
+  if (kind === NOTIFICATION_KIND.agentReply && !itemTitle)
+    return t('notifications.items.agentReplyUntitled', { agent: agent || t('notifications.unknownAgent') });
   return t(`notifications.items.${keys[kind]}`, {
     agent: agent || t('notifications.unknownAgent'),
     item: itemTitle || t('notifications.untitled'),
@@ -106,7 +108,10 @@ export function useSystemNotifications(onNavigate: (route: string) => void) {
         details.push(t('notifications.moreItems', { count: pending.length - MAX_NOTIFICATION_DETAILS }));
       const title =
         pending.length === 1
-          ? t('notifications.systemTitle', { workspace: workspace.name })
+          ? t('notifications.systemTitle', {
+              kind: t(`notifications.kind.${pending[0]!.kind}`),
+              workspace: workspace.name,
+            })
           : t('notifications.batchTitle', { count: pending.length, workspace: workspace.name });
       const notification = new Notification(title, {
         body: details.join('\n'),

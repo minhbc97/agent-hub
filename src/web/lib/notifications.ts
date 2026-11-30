@@ -97,7 +97,10 @@ export function diffNotifications(
   const previousMessages = new Map(prev.messages.map((message) => [message.id, message]));
   const previousTasks = new Map(prev.tasks.map((task) => [task.id, task]));
   const nextTasks = new Map(next.tasks.map((task) => [task.id, task]));
+  const nextMessages = new Map(next.messages.map((message) => [message.id, message]));
   const notices: SystemNotification[] = [];
+  // A task's own notice already covers mail about it in the same update (a question that blocks it, a done report).
+  const notifiedTaskIds = new Set<string>();
 
   for (const task of next.tasks) {
     const previous = previousTasks.get(task.id);
@@ -110,6 +113,7 @@ export function diffNotifications(
       kind = NOTIFICATION_KIND.taskDone;
     if (!kind) continue;
 
+    notifiedTaskIds.add(task.id);
     notices.push({
       kind,
       title: shortText(task.title),
@@ -122,8 +126,12 @@ export function diffNotifications(
     if (message.fromId === userId) continue;
     const previous = previousMessages.get(message.id);
     const linkedTask = message.taskId ? nextTasks.get(message.taskId) : undefined;
+    const isCoveredByTask = !!message.taskId && notifiedTaskIds.has(message.taskId);
+    // The hub stores every turn's plain reply for the human; only a turn the human started is an answer to them.
+    const parent = message.parentId ? nextMessages.get(message.parentId) : undefined;
+    const isAnswerToUser = message.act !== ACT.reply || !parent || parent.fromId === userId;
 
-    if (message.act === ACT.needsHuman && message.toId === userId && !previous) {
+    if (message.act === ACT.needsHuman && message.toId === userId && !previous && !isCoveredByTask) {
       notices.push({
         kind: NOTIFICATION_KIND.needsHuman,
         title: shortText(message.subject || linkedTask?.title || ''),
@@ -132,7 +140,14 @@ export function diffNotifications(
       });
     }
 
-    if (message.toId === userId && message.fromId !== HUB_ID && USER_MESSAGE_ACTS.has(message.act) && !previous) {
+    if (
+      message.toId === userId &&
+      message.fromId !== HUB_ID &&
+      USER_MESSAGE_ACTS.has(message.act) &&
+      isAnswerToUser &&
+      !isCoveredByTask &&
+      !previous
+    ) {
       notices.push({
         kind: NOTIFICATION_KIND.agentReply,
         title: shortText(message.subject || linkedTask?.title || ''),
