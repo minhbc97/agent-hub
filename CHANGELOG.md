@@ -5,6 +5,18 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-11-30
+
+### Fixed
+
+- A worker that ends a task turn without reporting no longer leaves its lead asleep: the hub forwards the turn's reply to the agent that delegated the task.
+- New tasks start from the local tip of the remote default branch when the main checkout is detached, instead of from stale code.
+- Tasks with no commits of their own follow the newest code each turn; tasks with commits keep their base and the turn note says how many newer commits they lack.
+
+### Changed
+
+- The task board and list highlight the task an agent is working on in its current turn.
+
 ## [0.4.2] - 2026-11-26
 
 ### Fixed
