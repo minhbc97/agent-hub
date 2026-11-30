@@ -5,6 +5,13 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-11-30
+
+### Fixed
+
+- System notifications say what happened: a single notification is titled with its kind, a batch reads "N new updates" instead of "N items need you", and a task's status change no longer repeats as a second notice for the mail about it.
+- Turns started by a lead or a workflow no longer notify "agent replied"; only turns the human started count as replies, and an untitled reply reads "<agent> replied to you".
+
 ## [0.4.3] - 2026-11-30
 
 ### Fixed
