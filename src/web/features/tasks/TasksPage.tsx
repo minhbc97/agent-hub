@@ -1,8 +1,8 @@
 import { useState, type DragEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { List, MoreHorizontal, Plus, Search, Columns3, Trash2, Zap } from 'lucide-react';
+import { List, Loader2, MoreHorizontal, Plus, Search, Columns3, Trash2, Zap } from 'lucide-react';
 import { useHub, waitingText } from '@/lib/hub';
-import { api, TASK_STATUS, USER_ID, type Task, type TaskStatus } from '@/lib/api';
+import { api, MESSAGE_STATUS, TASK_STATUS, USER_ID, type Message, type Task, type TaskStatus } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -40,6 +40,26 @@ const STEP_TONES: Tone[] = [
   { dot: 'bg-chart-5' },
   { dot: 'bg-chart-2' },
 ];
+
+/**
+ * Only mail in the agent's current turn is `running`, so an agent with several open tasks lights up just this one.
+ * The turn keeps running after the agent hands the task on (done, review, blocked), hence the status check.
+ */
+function isBeingWorkedOn(task: Task, messages: Message[]) {
+  return (
+    task.status === TASK_STATUS.doing &&
+    messages.some((m) => m.taskId === task.id && m.status === MESSAGE_STATUS.running)
+  );
+}
+
+function WorkingBadge() {
+  return (
+    <Badge className="shrink-0 gap-1">
+      <Loader2 className="motion-safe:animate-spin" />
+      {t('agents.state.working')}
+    </Badge>
+  );
+}
 
 export function TasksPage() {
   const h = useHub();
@@ -230,34 +250,44 @@ export function TasksPage() {
             <span>{t('tasks.assignee')}</span>
           </div>
           <AnimatePresence initial={false}>
-            {tasks.map((task) => (
-              <motion.div
-                key={task.id}
-                layout
-                initial={{ opacity: 0, y: MOTION.list.offsetY }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -MOTION.list.offsetY }}
-                transition={MOTION.list}
-              >
-                <Button
-                  variant="ghost"
-                  onClick={() => setSelectedId(task.id)}
-                  className="grid h-auto w-full grid-cols-[100px_1fr_150px_160px_130px] justify-items-start gap-3 rounded-none border-t px-4 py-3 text-left font-normal"
+            {tasks.map((task) => {
+              const isWorking = isBeingWorkedOn(task, h.messages);
+              return (
+                <motion.div
+                  key={task.id}
+                  layout
+                  initial={{ opacity: 0, y: MOTION.list.offsetY }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -MOTION.list.offsetY }}
+                  transition={MOTION.list}
                 >
-                  <span className="font-mono text-muted-foreground">{task.key}</span>
-                  <span className="truncate">{task.title}</span>
-                  <span className="flex items-center gap-2 text-xs font-medium">
-                    <span className={cn('size-2 rounded-full', TASK_TONE[task.status].dot)} />
-                    {t(`tasks.code.${task.status}`)}
-                  </span>
-                  <span className="truncate">{h.workflows.find((w) => w.id === task.workflowId)?.name || '—'}</span>
-                  <span>
-                    {h.agentById(task.assigneeId)?.name ||
-                      (task.assigneeId === USER_ID ? t('common.you') : t('tasks.unassigned'))}
-                  </span>
-                </Button>
-              </motion.div>
-            ))}
+                  <Button
+                    variant="ghost"
+                    onClick={() => setSelectedId(task.id)}
+                    className={cn(
+                      'grid h-auto w-full grid-cols-[100px_1fr_150px_160px_130px] justify-items-start gap-3 rounded-none border-t px-4 py-3 text-left font-normal',
+                      isWorking && 'bg-primary/5 hover:bg-primary/10',
+                    )}
+                  >
+                    <span className="font-mono text-muted-foreground">{task.key}</span>
+                    <span className={cn('truncate', isWorking && 'font-medium')}>{task.title}</span>
+                    {isWorking ? (
+                      <WorkingBadge />
+                    ) : (
+                      <span className="flex items-center gap-2 text-xs font-medium">
+                        <span className={cn('size-2 rounded-full', TASK_TONE[task.status].dot)} />
+                        {t(`tasks.code.${task.status}`)}
+                      </span>
+                    )}
+                    <span className="truncate">{h.workflows.find((w) => w.id === task.workflowId)?.name || '—'}</span>
+                    <span>
+                      {h.agentById(task.assigneeId)?.name ||
+                        (task.assigneeId === USER_ID ? t('common.you') : t('tasks.unassigned'))}
+                    </span>
+                  </Button>
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
         </div>
       )}
@@ -279,6 +309,7 @@ function TaskCard({
   onDragEnd: () => void;
 }) {
   const h = useHub();
+  const isWorking = isBeingWorkedOn(task, h.messages);
   return (
     <Button
       variant="outline"
@@ -286,11 +317,14 @@ function TaskCard({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onClick={open}
-      className="h-auto w-full cursor-grab flex-col items-stretch gap-0 bg-card p-3 text-left font-normal whitespace-normal hover:border-input active:cursor-grabbing dark:bg-card dark:hover:bg-accent"
+      className={cn(
+        'h-auto w-full cursor-grab flex-col items-stretch gap-0 bg-card p-3 text-left font-normal whitespace-normal hover:border-input active:cursor-grabbing dark:bg-card dark:hover:bg-accent',
+        isWorking && 'border-primary ring-3 ring-primary/20 hover:border-primary dark:border-primary',
+      )}
     >
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span className="font-mono">{task.key}</span>
-        <MoreHorizontal />
+        {isWorking ? <WorkingBadge /> : <MoreHorizontal />}
       </div>
       <div className="mt-2 leading-5 font-medium wrap-anywhere">{task.title}</div>
       <div className="mt-3 flex items-center gap-1.5">
