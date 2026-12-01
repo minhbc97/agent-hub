@@ -5,6 +5,26 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-01
+
+### Changed
+
+- Home office animations: rising coffee steam, active monitor and keyboard key lights while working, swaying plants, window light beams, and mood-based status reactions.
+- DiceBear Micah avatars now switch facial expressions (`working`, `waiting`, `receiving`, `held`, `paused`, `idle`) based on each agent's live state.
+
+## [0.5.0] - 2026-12-01
+
+### Added
+
+- Paste, drag-and-drop, or attach images in chat with automatic orphan and age-based cleanup.
+- Unified searchable workspace file and folder picker via `/` and the `+` Add Context menu, with inline path chips and OS file/folder browsing starting at the workspace root.
+- Keyboard shortcuts across the app (`Ctrl/Cmd+K` Command Palette, `G` navigation chords, `Ctrl/Cmd+J` Terminal toggle, `Alt+Up/Down` channel switch, `?` shortcuts dialog).
+
+### Changed
+
+- Moved the shared agent selector into the Inbox thread header so the composer and Terminal stay synced to one agent.
+- Updated Antigravity usage status display (`Ready`) and built-in model suggestions.
+
 ## [0.4.4] - 2026-11-30
 
 ### Fixed
