@@ -108,6 +108,12 @@ export interface Workspace {
   settings: WorkspaceSettings;
 }
 
+export interface WorkspaceFileEntry {
+  /** Workspace-relative POSIX path; directories end with `/`. */
+  path: string;
+  isDir: boolean;
+}
+
 export interface Agent {
   id: string;
   workspaceId: string;

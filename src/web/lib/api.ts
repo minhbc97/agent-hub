@@ -13,6 +13,7 @@ import type {
   Workflow,
   WorkflowInput,
   Workspace,
+  WorkspaceFileEntry,
   WorkspaceSettings,
 } from '../../shared/contracts.ts';
 import { t } from '@/lib/i18n';
@@ -76,6 +77,7 @@ export type {
   WorkflowStep,
   WorkflowTrigger,
   Workspace,
+  WorkspaceFileEntry,
   WorkspaceSettings,
 } from '../../shared/contracts.ts';
 
@@ -100,8 +102,14 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 export const api = {
   meta: () => call<Meta>('GET', '/api/meta'),
   workspaceGit: (ws: string) => call<{ hasGit: boolean }>('GET', `/api/workspaces/${ws}/git`),
+  workspaceFiles: (ws: string, q: string, kind?: 'file' | 'dir') =>
+    call<WorkspaceFileEntry[]>(
+      'GET',
+      `/api/workspaces/${ws}/files?q=${encodeURIComponent(q)}${kind ? `&kind=${kind}` : ''}`,
+    ),
   usage: (refresh = false) => call<UsageReport>('GET', refresh ? '/api/usage?refresh' : '/api/usage'),
-  pickFolder: () => call<{ path: string | null }>('POST', '/api/folders/pick'),
+  pickFolder: (opts?: { mode?: 'folder' | 'file'; initialDir?: string }) =>
+    call<{ path: string | null }>('POST', '/api/folders/pick', opts ?? {}),
   addMcpServer: (server: McpServerInput) => call('POST', '/api/mcp-servers', server),
 
   workspaces: () => call<Workspace[]>('GET', '/api/workspaces'),

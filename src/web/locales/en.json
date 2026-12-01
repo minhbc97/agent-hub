@@ -317,7 +317,7 @@
     "attachmentNotFound": "Attached image was not found."
   },
   "home": {
-    "composer": "Brief {{name}}… the lead hands the work to the right agent.",
+    "composer": "Brief {{name}}… type / to attach a file or folder",
     "held": "Mail on hold",
     "idle": "Free, waiting for work",
     "leadIdle": "Ready for your brief",
@@ -343,7 +343,7 @@
     "otherAnswer": "Or answer another way…",
     "pickOption": "Pick an option",
     "answerInNeeds": "Answer",
-    "composerTo": "Message {{name}}…",
+    "composerTo": "Message {{name}}… (type / to attach a file or folder)",
     "allMessages": "All messages",
     "allMessagesDetail": "Every message between you and the agents, via the lead",
     "forYou": "For you",
@@ -364,7 +364,7 @@
     "allowDirectMessages": "Allow direct messages",
     "answerPlaceholder": "Answer the question…",
     "approved": "Approved",
-    "composerPlaceholder": "Message the team…",
+    "composerPlaceholder": "Message the team… (type / to attach a file or folder)",
     "failed": "failed",
     "needsYou": "Needs you",
     "needsYourReview": "Needs your review",
@@ -387,10 +387,23 @@
     "retry": "Retry",
     "retryQueued": "Queued to run again.",
     "attachImage": "Attach image",
+    "addContext": "Add Context",
+    "contextFile": "Files",
+    "contextFolder": "Folder",
+    "contextImage": "Images",
+    "searchAllPlaceholder": "Search files or folders in workspace…",
+    "searchFilesPlaceholder": "Search files in workspace…",
+    "searchFoldersPlaceholder": "Search folders in workspace…",
     "removeAttachment": "Remove image",
     "imageAttachment": "[Image]",
     "imageExpired": "Image expired",
-    "viewImage": "View image {{name}}"
+    "viewImage": "View image {{name}}",
+    "mentionFiles": "Mention a file or folder",
+    "browseFile": "Browse file…",
+    "browseFolder": "Browse folder…",
+    "removeMention": "Remove mention",
+    "noMatchingFiles": "No matching files or folders.",
+    "workspaceNoFolder": "This workspace has no working folder set."
   },
   "nav": {
     "home": "Home",
@@ -647,5 +660,29 @@
     "settingsHint": "Show the hints, tips and getting started list you hid on this device again.",
     "showAgain": "Show guides again",
     "guidesShown": "Guides and tips are back on."
+  },
+  "command": {
+    "title": "Command palette",
+    "placeholder": "Search pages, agents, tasks or actions…",
+    "empty": "No matching results.",
+    "pages": "Navigation",
+    "agents": "Agents",
+    "tasks": "Open tasks",
+    "workspaces": "Switch workspace",
+    "actions": "Actions"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "Shortcuts for moving quickly around Agent Hub.",
+    "general": "General",
+    "navigation": "Navigation",
+    "chat": "Inbox & Composer",
+    "commandPalette": "Open command palette",
+    "showHelp": "Show keyboard shortcuts",
+    "focusComposer": "Focus the chat composer",
+    "toggleTerminal": "Toggle Terminal pane",
+    "switchChannel": "Switch channel / agent in Inbox",
+    "mentionFile": "Suggest & pick a file or folder (in composer)",
+    "toggleUrgent": "Toggle Urgent flag (in composer)"
   }
 }

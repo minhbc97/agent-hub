@@ -317,7 +317,7 @@
     "attachmentNotFound": "Không tìm thấy ảnh đính kèm."
   },
   "home": {
-    "composer": "Giao việc cho {{name}}… Lead Agent sẽ chia cho đúng người.",
+    "composer": "Giao việc cho {{name}}… gõ / để gắn file hoặc thư mục",
     "held": "Có tin đang bị giữ",
     "idle": "Rảnh, chờ việc",
     "leadIdle": "Sẵn sàng nhận việc từ bạn",
@@ -343,7 +343,7 @@
     "otherAnswer": "Hoặc trả lời theo cách khác…",
     "pickOption": "Chọn một phương án",
     "answerInNeeds": "Trả lời",
-    "composerTo": "Nhắn cho {{name}}…",
+    "composerTo": "Nhắn cho {{name}}… (gõ / để gắn file hoặc thư mục)",
     "allMessages": "Mọi tin nhắn",
     "allMessagesDetail": "Tin giữa bạn và mọi agent, qua Lead Agent",
     "forYou": "Cho bạn",
@@ -364,7 +364,7 @@
     "allowDirectMessages": "Cho phép nhắn trực tiếp",
     "answerPlaceholder": "Trả lời câu hỏi…",
     "approved": "Đã duyệt",
-    "composerPlaceholder": "Nhắn cho team…",
+    "composerPlaceholder": "Nhắn cho team… (gõ / để gắn file hoặc thư mục)",
     "failed": "gửi thất bại",
     "needsYou": "Cần bạn",
     "needsYourReview": "Cần bạn duyệt",
@@ -387,10 +387,23 @@
     "retry": "Thử lại",
     "retryQueued": "Đã xếp hàng chạy lại.",
     "attachImage": "Đính kèm ảnh",
+    "addContext": "Thêm ngữ cảnh",
+    "contextFile": "File",
+    "contextFolder": "Thư mục",
+    "contextImage": "Hình ảnh",
+    "searchAllPlaceholder": "Tìm file hoặc thư mục trong workspace…",
+    "searchFilesPlaceholder": "Tìm file trong workspace…",
+    "searchFoldersPlaceholder": "Tìm thư mục trong workspace…",
     "removeAttachment": "Gỡ ảnh",
     "imageAttachment": "[Hình ảnh]",
     "imageExpired": "Ảnh đã hết hạn",
-    "viewImage": "Xem ảnh {{name}}"
+    "viewImage": "Xem ảnh {{name}}",
+    "mentionFiles": "Nhắc tới file hoặc thư mục",
+    "browseFile": "Chọn file…",
+    "browseFolder": "Chọn thư mục…",
+    "removeMention": "Gỡ nhắc tới",
+    "noMatchingFiles": "Không tìm thấy file hoặc thư mục phù hợp.",
+    "workspaceNoFolder": "Workspace chưa có thư mục làm việc."
   },
   "nav": {
     "home": "Trang chủ",
@@ -647,5 +660,29 @@
     "settingsHint": "Hiện lại các gợi ý, mẹo và danh sách bắt đầu đã ẩn trên máy này.",
     "showAgain": "Hiện lại hướng dẫn",
     "guidesShown": "Đã bật lại hướng dẫn và mẹo."
+  },
+  "command": {
+    "title": "Bảng lệnh nhanh",
+    "placeholder": "Tìm trang, agent, task hoặc hành động…",
+    "empty": "Không tìm thấy kết quả phù hợp.",
+    "pages": "Điều hướng",
+    "agents": "Agents",
+    "tasks": "Công việc đang mở",
+    "workspaces": "Chuyển workspace",
+    "actions": "Hành động"
+  },
+  "shortcuts": {
+    "title": "Phím tắt",
+    "description": "Các phím tắt giúp thao tác nhanh trên Agent Hub.",
+    "general": "Chung",
+    "navigation": "Điều hướng nhanh",
+    "chat": "Hộp thư & Khung chat",
+    "commandPalette": "Mở bảng lệnh nhanh",
+    "showHelp": "Mở bảng tra cứu phím tắt",
+    "focusComposer": "Đưa con trỏ vào ô soạn tin",
+    "toggleTerminal": "Bật / tắt khung Terminal",
+    "switchChannel": "Chuyển kênh / agent trong Hộp thư",
+    "mentionFile": "Gợi ý & chọn file / thư mục (trong ô chat)",
+    "toggleUrgent": "Bật / tắt cờ Gấp (trong ô chat)"
   }
 }

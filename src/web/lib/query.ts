@@ -21,6 +21,8 @@ export const qk = {
   workspaceGit: (wsId: string) => ['ws', wsId, 'workspaceGit'] as const,
   // Keep expensive task diffs (keyed by updatedAt) and event-fed terminal streams outside workspace invalidation.
   taskChanges: (taskId: string, updatedAt: string) => ['taskChanges', taskId, updatedAt] as const,
+  workspaceFiles: (wsId: string, q: string, kind?: 'file' | 'dir') =>
+    ['workspaceFiles', wsId, kind ?? 'all', q] as const,
   terminal: (agentId: string) => ['terminal', agentId] as const,
   usage: ['usage'] as const,
 };

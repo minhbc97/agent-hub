@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,7 @@ import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/i18n';
-import { AGENT_THREAD, INBOX_CHANNEL, InboxPage } from '@/features/inbox/InboxPage';
+import { AGENT_THREAD, INBOX_CHANNEL, InboxPage, TASK_THREAD } from '@/features/inbox/InboxPage';
 import { HomePage } from '@/features/home/HomePage';
 import { TasksPage } from '@/features/tasks/TasksPage';
 import { WorkflowsPage } from '@/features/workflows/WorkflowsPage';
@@ -38,6 +38,8 @@ import { markSeen, UPDATE_SEEN_PREFIX, useSeen } from '@/lib/coachmarks';
 import { toast } from 'sonner';
 import { NOTIFICATION_ROUTE } from '@/lib/notifications';
 import { useSystemNotifications } from '@/lib/useSystemNotifications';
+import { CommandPalette, ShortcutsDialog } from '@/components/CommandPalette';
+import { CHORD_TIMEOUT_MS, focusComposer, GO_TARGET, isEditableTarget, isGoKey } from '@/lib/shortcuts';
 
 const THEME = { dark: 'dark', light: 'light' } as const;
 
@@ -70,17 +72,26 @@ export function App() {
 
 function WorkspaceShell() {
   const h = useHub();
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === THEME.dark;
   const [parts, navigate] = useHashRoute();
   const page = parts[0] || PAGE.home;
   const [filter, setFilter] = useState<string>(INBOX_CHANNEL.team);
+  const [isCommandOpen, setCommandOpen] = useState(false);
+  const [isShortcutsOpen, setShortcutsOpen] = useState(false);
+  const chordTimerRef = useRef<number | null>(null);
+  const awaitingGoRef = useRef(false);
   const needs = waitingOnUser(h.tasks, h.messages);
   const createAgent = page === PAGE.agents && parts[1] === 'new';
   const agentPage = page === PAGE.agents && parts[1] && !createAgent ? parts[1] : null;
   const isInbox = page === PAGE.inbox;
-  const openInbox = (channel: string) => {
-    navigate(PAGE.inbox);
-    setFilter(channel);
-  };
+  const openInbox = useCallback(
+    (channel: string) => {
+      navigate(PAGE.inbox);
+      setFilter(channel);
+    },
+    [navigate],
+  );
   const openNotificationRoute = useCallback(
     (route: string) => {
       if (route === NOTIFICATION_ROUTE.tasks) navigate(PAGE.tasks);
@@ -92,6 +103,56 @@ function WorkspaceShell() {
     [navigate, openInbox],
   );
   useSystemNotifications(openNotificationRoute);
+
+  useEffect(() => {
+    const clearChord = () => {
+      awaitingGoRef.current = false;
+      if (chordTimerRef.current !== null) {
+        window.clearTimeout(chordTimerRef.current);
+        chordTimerRef.current = null;
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && key === 'k') {
+        e.preventDefault();
+        clearChord();
+        setCommandOpen((open) => !open);
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || isEditableTarget(e.target)) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        clearChord();
+        setShortcutsOpen((open) => !open);
+        return;
+      }
+      if (awaitingGoRef.current) {
+        clearChord();
+        if (!e.shiftKey && isGoKey(key)) {
+          e.preventDefault();
+          const target = GO_TARGET[key];
+          if (target === 'needs') openInbox(INBOX_CHANNEL.needs);
+          else if (target === 'inbox') openInbox(needs.count > 0 ? INBOX_CHANNEL.needs : INBOX_CHANNEL.team);
+          else navigate(target);
+        }
+        return;
+      }
+      if (!e.shiftKey && key === 'g') {
+        awaitingGoRef.current = true;
+        chordTimerRef.current = window.setTimeout(clearChord, CHORD_TIMEOUT_MS);
+        return;
+      }
+      if (!e.shiftKey && key === 'c' && focusComposer()) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      clearChord();
+    };
+  }, [navigate, openInbox, needs.count]);
   return (
     <div className="flex h-full min-h-0 min-w-(--app-min-width) flex-col bg-background">
       <AppHeader />
@@ -199,6 +260,19 @@ function WorkspaceShell() {
         </AnimatePresence>
       </div>
       {h.ready && !h.agents.some((agent) => agent.isOrchestrator) && <LeadAgentDialog />}
+      <CommandPalette
+        open={isCommandOpen}
+        onOpenChange={setCommandOpen}
+        onNavigate={navigate}
+        onOpenTeam={() => openInbox(INBOX_CHANNEL.team)}
+        onOpenNeeds={() => openInbox(INBOX_CHANNEL.needs)}
+        onOpenAgent={(id) => openInbox(AGENT_THREAD + id)}
+        onOpenTask={(id) => openInbox(TASK_THREAD + id)}
+        onToggleTheme={() => setTheme(isDark ? THEME.light : THEME.dark)}
+        isDark={isDark}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+      />
+      <ShortcutsDialog open={isShortcutsOpen} onOpenChange={setShortcutsOpen} />
     </div>
   );
 }

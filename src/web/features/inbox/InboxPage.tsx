@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -48,6 +48,7 @@ import { Composer } from '@/components/Composer';
 import { COACHMARK, Coachmark } from '@/components/Coachmark';
 import { AgentTerminal } from '@/components/AgentTerminal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { stepChannel } from '@/lib/shortcuts';
 
 /** Only acts that change what the reader should do get a badge; plain chat stays unlabeled. */
 const notableAct: Partial<Record<Message['act'], { key: string; variant: 'warning' | 'success' | 'secondary' }>> = {
@@ -67,7 +68,7 @@ const statusTranslation: Record<Message['status'], string> = {
 /** Inbox channels. Agent and task threads are written as `<prefix><id>`. */
 export const INBOX_CHANNEL = { needs: 'needs', team: 'team' } as const;
 export const AGENT_THREAD = 'agent:';
-const TASK_THREAD = 'task:';
+export const TASK_THREAD = 'task:';
 
 /** Messages from the same sender this close together share one header, like Slack. */
 const GROUP_WINDOW_MS = 5 * 60_000;
@@ -165,14 +166,54 @@ export function InboxPage({ filter, setFilter }: { filter: string; setFilter: (s
   }, [outgoing.length]);
   const isNeeds = filter === INBOX_CHANNEL.needs;
   const [isTerminalOpen, toggleTerminal] = useTerminalPane();
-  // A thread shows its own agent. The team channel follows whoever works until the reader picks one.
+  // A thread shows its own agent. In team/task views, the composer recipient and terminal stay synced to the same agent.
   const [pickedId, setPickedId] = useState<string | null>(null);
   const isTeam = filter === INBOX_CHANNEL.team;
-  const terminalAgent = isTeam
-    ? (h.agentById(pickedId) ??
-      h.agents.find((a) => a.status === AGENT_STATUS.working) ??
-      h.agents.find((a) => a.isOrchestrator))
-    : (selectedAgent ?? h.agentById(selectedTask?.assigneeId));
+  const terminalAgent = selectedAgent
+    ? selectedAgent
+    : isTeam
+      ? (h.agentById(pickedId) ??
+        h.agents.find((a) => a.status === AGENT_STATUS.working) ??
+        h.agents.find((a) => a.isOrchestrator) ??
+        h.agents[0])
+      : (h.agentById(pickedId) ??
+        h.agentById(selectedTask?.assigneeId) ??
+        h.agents.find((a) => a.isOrchestrator) ??
+        h.agents[0]);
+  useEffect(() => {
+    setPickedId(null);
+  }, [filter]);
+
+  const channelOrder = useMemo(() => {
+    const lead = h.agents.find((a) => a.isOrchestrator);
+    const others = h.agents.filter((a) => !a.isOrchestrator);
+    return [
+      INBOX_CHANNEL.needs,
+      ...(lead ? [AGENT_THREAD + lead.id] : []),
+      INBOX_CHANNEL.team,
+      ...others.map((a) => AGENT_THREAD + a.id),
+    ];
+  }, [h.agents]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (key === 'j' || e.key === '`')) {
+        if (!terminalAgent) return;
+        e.preventDefault();
+        toggleTerminal();
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        const next = stepChannel(channelOrder, filter, e.key === 'ArrowUp' ? -1 : 1);
+        if (!next) return;
+        e.preventDefault();
+        setFilter(next);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [channelOrder, filter, setFilter, terminalAgent, toggleTerminal]);
   return (
     <div className="flex h-full min-h-0">
       <ChannelList filter={filter} setFilter={setFilter} needsCount={pending.count} query={query} setQuery={setQuery} />
@@ -183,6 +224,9 @@ export function InboxPage({ filter, setFilter }: { filter: string; setFilter: (s
           agent={selectedAgent}
           task={selectedTask}
           onClose={() => setFilter(INBOX_CHANNEL.team)}
+          targetAgent={
+            !isNeeds && !selectedAgent && terminalAgent ? { agent: terminalAgent, onPick: setPickedId } : undefined
+          }
           terminal={terminalAgent && { isOpen: isTerminalOpen, onToggle: toggleTerminal }}
         />
         <div className="flex min-h-0 flex-1">
@@ -254,40 +298,21 @@ export function InboxPage({ filter, setFilter }: { filter: string; setFilter: (s
                 key={filter}
                 fixedRecipient={selectedAgent}
                 taskRecipient={selectedTask ? h.agentById(selectedTask.assigneeId ?? '') : undefined}
+                recipientId={!selectedAgent ? terminalAgent?.id : undefined}
+                onRecipientChange={!selectedAgent ? setPickedId : undefined}
+                hideRecipientSelect={!selectedAgent}
                 taskId={selectedTask?.id}
               />
             )}
           </div>
           {terminalAgent && isTerminalOpen && (
             <aside aria-label={t('agents.terminal.title')} className="w-1/2 min-w-0 shrink-0 border-l">
-              <AgentTerminal
-                key={terminalAgent.id}
-                agent={terminalAgent}
-                leading={isTeam && <TerminalAgentSelect agent={terminalAgent} onPick={setPickedId} />}
-              />
+              <AgentTerminal key={terminalAgent.id} agent={terminalAgent} />
             </aside>
           )}
         </div>
       </section>
     </div>
-  );
-}
-
-function TerminalAgentSelect({ agent, onPick }: { agent: Agent; onPick: (id: string) => void }) {
-  const h = useHub();
-  return (
-    <Select value={agent.id} onValueChange={onPick}>
-      <SelectTrigger size="sm" aria-label={t('agents.terminal.chooseAgent')}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {h.agents.map((a) => (
-          <SelectItem key={a.id} value={a.id}>
-            {a.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }
 
@@ -437,6 +462,7 @@ function ThreadHeader({
   agent,
   task,
   onClose,
+  targetAgent,
   terminal,
 }: {
   filter: string;
@@ -444,8 +470,10 @@ function ThreadHeader({
   agent?: Agent;
   task?: Task;
   onClose: () => void;
+  targetAgent?: { agent: Agent; onPick: (id: string) => void };
   terminal?: { isOpen: boolean; onToggle: () => void };
 }) {
+  const h = useHub();
   const [, navigate] = useHashRoute();
   const isNeeds = filter === INBOX_CHANNEL.needs;
   const icon = agent ? (
@@ -479,6 +507,23 @@ function ThreadHeader({
       back={task && { label: t('nav.inbox'), onClick: onClose }}
       action={
         <>
+          {targetAgent && (
+            <Select value={targetAgent.agent.id} onValueChange={targetAgent.onPick}>
+              <SelectTrigger size="sm" className="text-xs" aria-label={t('inbox.recipient')}>
+                <span className="text-muted-foreground">{t('inbox.to')}</span>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {h.agents.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    <Avatar agent={a} size={18} />
+                    {a.name}
+                    {a.isOrchestrator && <span className="text-muted-foreground">{t('agents.orchestrator')}</span>}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           {terminal && (
             <Coachmark id={COACHMARK.terminal}>
               <Button

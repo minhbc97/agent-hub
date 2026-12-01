@@ -17,11 +17,22 @@ import { ISOLATION } from '../../shared/contracts.ts';
 import { on } from '../http/router.ts';
 import { hasGitHead } from '../git.ts';
 import { deleteWorkspaceAttachments } from '../attachments.ts';
+import { searchWorkspaceFiles } from '../workspace-files.ts';
 
 on('GET', '/api/workspaces', () => listWorkspaces());
 
 /** Whether the working folder can host git worktrees; the agent form picks its default isolation from it. */
 on('GET', '/api/workspaces/:ws/git', (_req, _r, p) => ({ hasGit: hasGitHead(needWorkspace(p.ws!).repoPath) }));
+
+/** Workspace-relative files and folders for chat `/` mentions and `+` pickers. */
+on('GET', '/api/workspaces/:ws/files', (req, _r, p) => {
+  const ws = needWorkspace(p.ws!);
+  const params = new URL(req.url ?? '/', 'http://localhost').searchParams;
+  const q = params.get('q') ?? '';
+  const rawKind = params.get('kind');
+  const kind = rawKind === 'file' || rawKind === 'dir' ? rawKind : undefined;
+  return searchWorkspaceFiles(ws.repoPath, q, { kind });
+});
 
 on('POST', '/api/workspaces', async (req) => {
   const b = await body(req);

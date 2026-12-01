@@ -1,5 +1,7 @@
 import { Fragment, useMemo } from 'react';
+import { FileText, Folder } from 'lucide-react';
 import { parseMarkdown, type Block, type Inline } from '@/lib/markdown';
+import { parsePathChip } from '@/lib/mentions';
 import { cn } from '@/lib/utils';
 
 /** Text written by an agent or the user, with its Markdown formatting. */
@@ -100,8 +102,25 @@ function inlineView(node: Inline) {
   switch (node.type) {
     case 'text':
       return node.text;
-    case 'code':
+    case 'code': {
+      const chip = parsePathChip(node.text);
+      if (chip) {
+        return (
+          <span
+            title={chip.fullPath}
+            className="inline-flex items-center gap-1 rounded-sm bg-info/10 px-1.5 py-0.5 align-baseline font-medium text-info"
+          >
+            {chip.isDir ? (
+              <Folder className="size-3.5 shrink-0 text-muted-foreground" />
+            ) : (
+              <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+            )}
+            <span>{chip.label}</span>
+          </span>
+        );
+      }
       return <code className="rounded-sm bg-foreground/10 px-1 py-0.5 font-mono text-xs">{node.text}</code>;
+    }
     case 'strong':
       return (
         <strong className="font-semibold">
