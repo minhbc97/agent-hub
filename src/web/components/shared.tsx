@@ -52,21 +52,52 @@ export const TASK_TONE: Record<TaskStatus, Tone> = {
 };
 export const uid = () => crypto.randomUUID();
 
-// Building the SVG is costly and the inbox re-renders on every hub event, so reuse it per seed + tint.
+export type AvatarMood = AgentState | 'waiting' | 'receiving';
+
+interface MicahExpression {
+  eyes: ('eyes' | 'round' | 'smiling')[];
+  eyebrows: ('up' | 'down')[];
+  mouth: ('surprised' | 'laughing' | 'nervous' | 'smile' | 'pucker' | 'smirk')[];
+}
+
+/** Facial expression overrides for DiceBear Micah, keeping each agent's hair, skin, glasses and shirt from its seed. */
+const MOOD_EXPRESSION: Record<AvatarMood, MicahExpression> = {
+  working: { eyes: ['eyes'], eyebrows: ['down'], mouth: ['smirk'] },
+  waiting: { eyes: ['round'], eyebrows: ['up'], mouth: ['surprised'] },
+  receiving: { eyes: ['smiling'], eyebrows: ['up'], mouth: ['laughing'] },
+  held: { eyes: ['eyes'], eyebrows: ['down'], mouth: ['nervous'] },
+  paused: { eyes: ['smiling'], eyebrows: ['down'], mouth: ['pucker'] },
+  idle: { eyes: ['smiling'], eyebrows: ['up'], mouth: ['smile'] },
+};
+
+// Building the SVG is costly and the inbox re-renders on every hub event, so reuse it per seed + tint + mood.
 const avatarCache = new Map<string, string>();
 
-function avatarUri(seed: string, tint: string): string {
-  const key = `${seed}|${tint}`;
+function avatarUri(seed: string, tint: string, mood?: AvatarMood): string {
+  const key = `${seed}|${tint}|${mood ?? ''}`;
   let uri = avatarCache.get(key);
   if (!uri) {
-    uri = createAvatar(micah, { seed, backgroundColor: [tint.replace('#', '')], radius: 50 }).toDataUri();
+    uri = createAvatar(micah, {
+      seed,
+      backgroundColor: [tint.replace('#', '')],
+      radius: 50,
+      ...(mood ? MOOD_EXPRESSION[mood] : {}),
+    }).toDataUri();
     avatarCache.set(key, uri);
   }
   return uri;
 }
 
 /** Takes an unsaved agent too, so the agent form can preview avatar choices. */
-export function Avatar({ agent, size = 32 }: { agent?: Pick<Agent, 'name' | 'avatarSeed' | 'tint'>; size?: number }) {
+export function Avatar({
+  agent,
+  size = 32,
+  mood,
+}: {
+  agent?: Pick<Agent, 'name' | 'avatarSeed' | 'tint'>;
+  size?: number;
+  mood?: AvatarMood;
+}) {
   if (!agent)
     return (
       <div
@@ -76,7 +107,7 @@ export function Avatar({ agent, size = 32 }: { agent?: Pick<Agent, 'name' | 'ava
         <Sparkles size={size * 0.5} />
       </div>
     );
-  const src = avatarUri(agent.avatarSeed || agent.name, agent.tint);
+  const src = avatarUri(agent.avatarSeed || agent.name, agent.tint, mood);
   return (
     <img
       src={src}
@@ -104,21 +135,20 @@ export function AgentAvatar({
   agent,
   size,
   ringClassName = 'ring-background',
+  mood,
 }: {
   agent: Agent;
   size: number;
   ringClassName?: string;
+  mood?: AvatarMood;
 }) {
   const h = useHub();
+  const state = agentState(agent, h.messages);
   return (
     <span className="relative shrink-0">
-      <Avatar agent={agent} size={size} />
+      <Avatar agent={agent} size={size} mood={mood ?? state} />
       <span
-        className={cn(
-          'absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2',
-          ringClassName,
-          statusDot[agentState(agent, h.messages)],
-        )}
+        className={cn('absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2', ringClassName, statusDot[state])}
       />
     </span>
   );

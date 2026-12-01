@@ -75,9 +75,12 @@ export function HomePage({ openAgent, openNeeds }: { openAgent: (id: string) => 
       {/* Keep the whole floor visible on desktop; smaller screens can scroll the plan. */}
       <div className="min-h-0 flex-1 overflow-hidden pr-1.5 pb-1.5 max-lg:overflow-y-auto [@media(max-height:760px)]:overflow-y-auto">
         <div className="relative grid h-full min-h-full grid-cols-[22rem_0.75rem_minmax(0,1fr)] grid-rows-[minmax(13rem,0.9fr)_0.75rem_minmax(14rem,1.1fr)] rounded-2xl border-4 border-office-ink bg-office-wall p-3 comic-shadow">
-          <div aria-hidden className="absolute inset-x-16 top-0.5 flex justify-between">
+          <div aria-hidden className="pointer-events-none absolute inset-x-16 top-0.5 flex justify-between">
             {Array.from({ length: WINDOWS_ON_WALL }, (_, i) => (
-              <span key={i} className="h-2.5 w-20 rounded-full border-2 border-office-ink bg-office-screen" />
+              <span key={i} className="relative flex flex-col items-center">
+                <span className="h-2.5 w-20 rounded-full border-2 border-office-ink bg-office-screen" />
+                <span className="h-10 w-24 bg-linear-to-b from-office-screen/20 to-transparent" />
+              </span>
             ))}
           </div>
           <Room label={t('home.leadRoom')} floor="col-start-1 row-start-1 bg-office-carpet">
@@ -268,8 +271,9 @@ function Desk({
     >
       <span
         className={cn(
-          'relative z-10 mb-3 max-w-48 border-2 border-foreground px-3 py-1.5 text-center text-xs font-medium comic-shadow-sm',
+          'relative z-10 mb-3 max-w-48 border-2 border-foreground px-3 py-1.5 text-center text-xs font-medium comic-shadow-sm transition-transform group-hover:-translate-y-0.5',
           mood === 'idle' && 'mb-6',
+          mood === 'waiting' && 'motion-safe:animate-float',
           BUBBLE[mood],
         )}
       >
@@ -298,17 +302,28 @@ function Desk({
       </span>
       {/* The Button forces bare SVGs to size-4, so the art fills a wrapper that keeps its aspect ratio. */}
       <span className={cn('block', isLead ? 'aspect-50/21 w-56' : 'aspect-40/21 w-44')}>
-        <DeskArt isLead={isLead} isScreenOn={isWorking} className="size-full" />
+        <DeskArt isLead={isLead} isScreenOn={isWorking} hasSteam={mood !== 'paused'} className="size-full" />
       </span>
       <span className={cn('relative -mt-4 grid place-items-center', isLead ? 'size-28' : 'size-24')}>
-        <ChairArt className="absolute inset-0 size-full" />
+        <ChairArt className="absolute inset-0 size-full transition-transform duration-300 group-hover:rotate-3" />
         <span
           className={cn(
-            'relative -mt-3 transition-transform group-hover:-translate-y-1',
-            isReceiving && 'motion-safe:animate-hop',
+            'relative -mt-3 transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:-rotate-2',
+            isReceiving ? 'motion-safe:animate-hop' : isWorking && 'motion-safe:animate-bob',
           )}
         >
-          <AgentAvatar agent={agent} size={isLead ? 64 : 54} ringClassName="ring-office-chair" />
+          {isWorking && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -inset-1.5 rounded-full border-2 border-primary/50 motion-safe:animate-ping"
+            />
+          )}
+          <AgentAvatar
+            agent={agent}
+            size={isLead ? 64 : 54}
+            ringClassName="ring-office-chair"
+            mood={isReceiving ? 'receiving' : mood}
+          />
           {isReceiving ? (
             <span className="absolute -top-3 -right-16 flex items-center gap-1 rounded-md border-2 border-foreground bg-office-highlight px-1.5 py-0.5 text-xs font-black tracking-wider whitespace-nowrap text-office-ink uppercase comic-shadow-sm motion-safe:animate-pop">
               <MailOpen className="size-3.5" />
@@ -321,6 +336,7 @@ function Desk({
                   'absolute -top-2 -right-14 rounded-md border-2 border-foreground px-1.5 py-0.5 text-xs font-black tracking-wider whitespace-nowrap uppercase comic-shadow-sm',
                   sfx.className,
                   isWorking && 'motion-safe:animate-wiggle',
+                  mood === 'paused' && 'motion-safe:animate-float',
                 )}
               >
                 {t(sfx.key)}

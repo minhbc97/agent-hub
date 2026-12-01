@@ -91,8 +91,9 @@ function Disc({
 export function DeskArt({
   isLead = false,
   isScreenOn = false,
+  hasSteam = true,
   className,
-}: ArtProps & { isLead?: boolean; isScreenOn?: boolean }) {
+}: ArtProps & { isLead?: boolean; isScreenOn?: boolean; hasSteam?: boolean }) {
   const w = isLead ? 200 : 160;
   const cx = w / 2 - 2;
   return (
@@ -121,7 +122,7 @@ export function DeskArt({
         width="66"
         height="2.5"
         rx="1.25"
-        className={isScreenOn ? 'fill-office-screen' : 'fill-office-highlight/30'}
+        className={isScreenOn ? 'fill-office-screen motion-safe:animate-pulse' : 'fill-office-highlight/30'}
       />
       <Box x={cx - 27} y={43} width={54} height={16} rx={3} fill="fill-office-highlight" />
       {Array.from({ length: KEY_ROWS * KEY_COLUMNS }, (_, i) => (
@@ -132,7 +133,11 @@ export function DeskArt({
           width="4"
           height="2.6"
           rx="0.6"
-          className="fill-office-ink/35"
+          className={
+            isScreenOn && (i === 4 || i === 12 || i === 21)
+              ? 'fill-office-screen motion-safe:animate-pulse'
+              : 'fill-office-ink/35'
+          }
         />
       ))}
       <Box x={cx + 33} y={45} width={10} height={14} rx={5} fill="fill-office-highlight" />
@@ -153,9 +158,23 @@ export function DeskArt({
         className={inked('fill-office-highlight')}
         strokeWidth="1.6"
       />
+      {hasSteam && (
+        <g className="fill-none stroke-office-highlight/80" strokeWidth="1.4">
+          <path d={`M${w - 30} 18Q${w - 32} 14 ${w - 29} 10`} className="motion-safe:animate-steam" />
+          <path
+            d={`M${w - 25} 18Q${w - 23} 14 ${w - 26} 10`}
+            className="[animation-delay:1.1s] motion-safe:animate-steam"
+          />
+        </g>
+      )}
       {isLead && (
         <g>
-          <circle cx={w - 32} cy="54" r="17" className="fill-chart-1/35" />
+          <circle
+            cx={w - 32}
+            cy="54"
+            r="17"
+            className={isScreenOn ? 'fill-chart-1/45 motion-safe:animate-pulse' : 'fill-chart-1/35'}
+          />
           <Disc cx={w - 32} cy={54} r={8} fill="fill-office-metal" />
           <circle cx={w - 32} cy="54" r="3.8" className="fill-chart-1" />
         </g>
@@ -215,8 +234,10 @@ export function PlantArt({ className }: ArtProps) {
     <svg viewBox="0 0 68 68" className={className} strokeLinejoin="round" strokeLinecap="round" aria-hidden>
       <Disc cx={32} cy={32} r={18} fill="fill-office-pot" />
       <circle cx="32" cy="32" r="13.5" className="fill-office-shade/55" />
-      <Leaves cx={32} cy={32} length={28} angles={[0, 52, 104, 156, 208, 260, 312]} />
-      <circle cx="32" cy="32" r="4" className={inked('fill-office-leaf-dark')} strokeWidth="1.6" />
+      <g className="origin-center motion-safe:animate-sway">
+        <Leaves cx={32} cy={32} length={28} angles={[0, 52, 104, 156, 208, 260, 312]} />
+        <circle cx="32" cy="32" r="4" className={inked('fill-office-leaf-dark')} strokeWidth="1.6" />
+      </g>
     </svg>
   );
 }
