@@ -91,7 +91,17 @@ export function preamble(
     .join('\n');
 }
 
-export function formatIncoming(m: Message, fromName: string, taskKey?: string): string {
+export interface AttachmentFile {
+  name: string;
+  path: string;
+}
+
+export function formatIncoming(
+  m: Message,
+  fromName: string,
+  taskKey?: string,
+  attachments: AttachmentFile[] = [],
+): string {
   const head = [
     `From: ${fromName}`,
     `act: ${m.act}`,
@@ -101,7 +111,13 @@ export function formatIncoming(m: Message, fromName: string, taskKey?: string): 
   ]
     .filter(Boolean)
     .join(' | ');
-  return `[${head}]\n${m.body}`;
+  const parts = [`[${head}]`];
+  if (m.body) parts.push(m.body);
+  if (attachments.length) {
+    const lines = attachments.map((a) => `- ${a.path} (${a.name})`).join('\n');
+    parts.push(`Attached images (inspect them directly with your file-reading tool):\n${lines}`);
+  }
+  return parts.join('\n');
 }
 
 function carriedContext(agent: Agent, { briefs, openTasks }: CarriedContext): string[] {

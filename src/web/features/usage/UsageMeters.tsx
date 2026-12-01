@@ -117,7 +117,7 @@ function EngineSection({ engine }: { engine: EngineUsage }) {
           </Badge>
         )}
         {engine.status !== USAGE_STATUS.ok && (
-          <Badge variant="secondary" className="ml-auto">
+          <Badge variant={engine.status === USAGE_STATUS.noSource ? 'success' : 'secondary'} className="ml-auto">
             {t(`usage.status.${engine.status}`)}
           </Badge>
         )}

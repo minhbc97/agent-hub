@@ -16,6 +16,7 @@ import {
   TRIGGER_KIND,
   USER_ID,
   type Agent,
+  type Attachment,
   type Message,
   type Run,
   type Task,
@@ -119,6 +120,7 @@ const MIGRATIONS: [table: string, column: string, ddl: string][] = [
   ['agents', 'mcpServers', "ALTER TABLE agents ADD COLUMN mcpServers TEXT NOT NULL DEFAULT '[]'"],
   ['agents', 'allowedCommands', "ALTER TABLE agents ADD COLUMN allowedCommands TEXT NOT NULL DEFAULT '[]'"],
   ['tasks', 'baseCommit', "ALTER TABLE tasks ADD COLUMN baseCommit TEXT NOT NULL DEFAULT ''"],
+  ['messages', 'attachments', "ALTER TABLE messages ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'"],
   // Agents saved before handoff notes existed never reset; move them to the context limit once.
   [
     'agents',
@@ -190,6 +192,7 @@ const toMessage = (r: Row): Message => ({
   ...(r as unknown as Message),
   urgent: !!r.urgent,
   options: parseOptions(r.options),
+  attachments: parseAttachments(r.attachments),
 });
 
 /** Stored as JSON; anything unreadable counts as no options rather than breaking the inbox. */
@@ -197,6 +200,23 @@ function parseOptions(raw: unknown): string[] {
   try {
     const list: unknown = JSON.parse(String(raw ?? '[]'));
     return Array.isArray(list) ? list.filter((o): o is string => typeof o === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseAttachments(raw: unknown): Attachment[] {
+  try {
+    const list: unknown = JSON.parse(String(raw ?? '[]'));
+    if (!Array.isArray(list)) return [];
+    return list.filter(
+      (a): a is Attachment =>
+        !!a &&
+        typeof a === 'object' &&
+        typeof (a as Attachment).id === 'string' &&
+        typeof (a as Attachment).name === 'string' &&
+        typeof (a as Attachment).mime === 'string',
+    );
   } catch {
     return [];
   }
@@ -438,13 +458,14 @@ export function createMessage(
     runId: null,
     taskId: null,
     options: [],
+    attachments: [],
     createdAt: now(),
     ...m,
   };
   openDb()
     .prepare(
       `INSERT INTO messages (id, workspaceId, fromId, toId, act, subject, body, status, holdReason, urgent,
-        decision, parentId, runId, taskId, options, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        decision, parentId, runId, taskId, options, attachments, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       msg.id,
@@ -462,6 +483,7 @@ export function createMessage(
       msg.runId,
       msg.taskId,
       JSON.stringify(msg.options),
+      JSON.stringify(msg.attachments),
       msg.createdAt,
     );
   return msg;
@@ -697,6 +719,20 @@ export function listMessages(workspaceId: string, limit = 200): Message[] {
       )
       .all(workspaceId, limit) as Row[]
   ).map(toMessage);
+}
+
+/** Attachment ids still referenced by at least one saved message (used to detect orphans). */
+export function referencedAttachmentIds(workspaceId?: string): Set<string> {
+  const rows = workspaceId
+    ? (openDb()
+        .prepare(`SELECT attachments FROM messages WHERE workspaceId = ? AND attachments != '[]'`)
+        .all(workspaceId) as Row[])
+    : (openDb().prepare(`SELECT attachments FROM messages WHERE attachments != '[]'`).all() as Row[]);
+  const ids = new Set<string>();
+  for (const r of rows) {
+    for (const a of parseAttachments(r.attachments)) ids.add(a.id);
+  }
+  return ids;
 }
 
 /** Messages waiting for an agent, oldest first, urgent ones ahead. */

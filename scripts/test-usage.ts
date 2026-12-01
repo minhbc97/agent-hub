@@ -87,6 +87,7 @@ assert.equal(
     .status,
   'notSignedIn',
 );
+assert.equal(parseAntigravityLogs([], 0).status, 'noReading');
 
 // Quota errors: a known reset is used, an unknown one is retried later, other errors are not quota at all.
 const t0 = Date.UTC(2026, 10, 20, 4, 0, 0);
@@ -116,6 +117,16 @@ noteUsage(
 );
 assert.equal(engineBlock('antigravity', t0)?.until, t0 + 3600_000);
 assert.equal(engineBlock('antigravity', t0 + 3600_001), null, 'expires at the reset');
+// Signing back in (noSource) clears a previous notSignedIn/quota block right away.
+blockEngine('antigravity', 'Antigravity is not signed in', t0 + 3600_000);
+noteUsage(
+  {
+    takenAt: '',
+    engines: [{ engine: 'antigravity', label: 'Antigravity', plan: null, status: 'noSource', windows: [] }],
+  },
+  t0,
+);
+assert.equal(engineBlock('antigravity', t0), null);
 blockEngine('codex', 'old failure', t0 + 3600_000);
 noteUsage(
   {

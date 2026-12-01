@@ -13,6 +13,7 @@ import {
   TASK_STATUS,
   ROUTING,
   FALLBACK_ENGINES,
+  type Attachment,
   type Engine,
 } from '../shared/contracts.ts';
 import { mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
@@ -398,6 +399,7 @@ export function sendFromUser(
     urgent?: boolean;
     act?: Act;
     taskId?: string | null;
+    attachments?: Attachment[];
   } = {},
 ) {
   const target = listAgents(workspaceId).find((a) => a.id === to || isSameAgentName(a.name, to.trim()));
@@ -411,6 +413,7 @@ export function sendFromUser(
     body,
     urgent: !!opts.urgent,
     taskId: opts.taskId ?? null,
+    attachments: opts.attachments ?? [],
   });
   if (!msg.taskId) resolveLooseQuestions(workspaceId, target.id);
   emit({ type: 'message', workspaceId, id: msg.id });

@@ -310,7 +310,11 @@
     "mcpNameFormat": "MCP server names use letters, digits, - and _ only, up to 64 characters.",
     "mcpValueUnsafe": "{{field}} has characters the hub cannot pass safely through a shell (\" % ^ & | < > ! $ or a line break). Add this server with the CLI in a terminal.",
     "mcpServerExists": "{{engine}} already has an MCP server named {{name}}.",
-    "mcpAddFailed": "{{engine}} could not add the MCP server: {{detail}}"
+    "mcpAddFailed": "{{engine}} could not add the MCP server: {{detail}}",
+    "attachmentTooLarge": "Image exceeds the {{maxMb}} MB limit.",
+    "attachmentUnsupportedType": "Only PNG, JPEG, WebP or GIF images are supported.",
+    "attachmentLimitReached": "Up to {{max}} images per message.",
+    "attachmentNotFound": "Attached image was not found."
   },
   "home": {
     "composer": "Brief {{name}}… the lead hands the work to the right agent.",
@@ -381,7 +385,12 @@
     "title": "Inbox",
     "urgent": "Urgent",
     "retry": "Retry",
-    "retryQueued": "Queued to run again."
+    "retryQueued": "Queued to run again.",
+    "attachImage": "Attach image",
+    "removeAttachment": "Remove image",
+    "imageAttachment": "[Image]",
+    "imageExpired": "Image expired",
+    "viewImage": "View image {{name}}"
   },
   "nav": {
     "home": "Home",
@@ -573,14 +582,14 @@
     },
     "status": {
       "notInstalled": "Not installed",
-      "noSource": "No source",
+      "noSource": "Ready",
       "noReading": "No reading yet",
       "error": "Read failed",
       "notSignedIn": "Not signed in"
     },
     "hint": {
       "notInstalled": "{{name}} is not installed on this computer.",
-      "noSource": "{{name}} does not report how much is used. The hub only knows once the quota runs out (read from the CLI log).",
+      "noSource": "{{name}} is ready. The CLI does not report usage percentages, so the hub only flags it once the quota runs out (from the CLI log).",
       "noReading": "No reading from {{name}} yet. The meters fill after its next run.",
       "error": "Could not read {{name}} limits. Refresh to try again.",
       "notSignedIn": "{{name}} is not signed in on this machine."

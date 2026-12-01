@@ -53,9 +53,10 @@ const BUILT_IN: Record<Engine, Omit<EngineInfo, 'id' | 'supported' | 'installed'
     loginCommand: 'agy',
     defaultExtraArgs: '--mode accept-edits',
     models: [
-      { id: 'gemini-3.8-flash-medium', label: 'Gemini 3.8 Flash · Medium' },
-      { id: 'gemini-3.8-flash-high', label: 'Gemini 3.8 Flash · High' },
-      { id: 'gemini-3.1-pro-high', label: 'Gemini 3.1 Pro · High' },
+      { id: 'gemini-4-neon-medium', label: 'Gemini 4 Neon · Medium' },
+      { id: 'gemini-4-neon-high', label: 'Gemini 4 Neon · High' },
+      { id: 'gemini-4-carbon-medium', label: 'Gemini 4 Carbon · Medium' },
+      { id: 'gemini-4-hydrogen-high', label: 'Gemini 4 Hydrogen · High' },
     ],
   },
   [ENGINE.openrouter]: {

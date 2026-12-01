@@ -1,6 +1,7 @@
 import type {
   McpServerInput,
   Agent,
+  Attachment,
   Message,
   Meta,
   Run,
@@ -19,6 +20,7 @@ import { t } from '@/lib/i18n';
 export {
   ACT,
   AGENT_STATUS,
+  ALLOWED_IMAGE_MIMES,
   DECISION,
   DEFAULT_CONTEXT_LIMIT,
   ENGINE,
@@ -28,6 +30,8 @@ export {
   isSameAgentName,
   ISOLATION,
   ISOLATIONS,
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS_PER_MESSAGE,
   MCP_ENGINES,
   MCP_TRANSPORT,
   MESSAGE_STATUS,
@@ -51,6 +55,7 @@ export type {
   AgentStatus,
   Routing,
   Agent,
+  Attachment,
   EngineInfo,
   Message,
   Meta,
@@ -74,18 +79,22 @@ export type {
   WorkspaceSettings,
 } from '../../shared/contracts.ts';
 
+export const attachmentUrl = (ws: string, id: string) => `/api/workspaces/${ws}/attachments/${id}`;
+
+async function parseError(res: Response): Promise<Error> {
+  const data = await res.json().catch(() => null);
+  const error = data as { error?: string; errorKey?: string; errorParams?: Record<string, string | number> } | null;
+  return new Error(error?.errorKey ? t(error.errorKey, error.errorParams) : (error?.error ?? `HTTP ${res.status}`));
+}
+
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: body !== undefined ? { 'content-type': 'application/json' } : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const error = data as { error?: string; errorKey?: string; errorParams?: Record<string, string | number> } | null;
-    throw new Error(error?.errorKey ? t(error.errorKey, error.errorParams) : (error?.error ?? `HTTP ${res.status}`));
-  }
-  return data as T;
+  if (!res.ok) throw await parseError(res);
+  return (await res.json().catch(() => null)) as T;
 }
 
 export const api = {
@@ -118,6 +127,20 @@ export const api = {
     call<TerminalOutput>('GET', `/api/agents/${id}/terminal?run=${runId}&after=${afterSeq}`),
 
   messages: (ws: string) => call<Message[]>('GET', `/api/workspaces/${ws}/messages`),
+  uploadAttachment: async (ws: string, file: File): Promise<Attachment> => {
+    const res = await fetch(`/api/workspaces/${ws}/attachments`, {
+      method: 'POST',
+      headers: {
+        'content-type': file.type || 'application/octet-stream',
+        'x-file-name': encodeURIComponent(file.name || 'image.png'),
+      },
+      body: file,
+    });
+    if (!res.ok) throw await parseError(res);
+    return (await res.json()) as Attachment;
+  },
+  deleteAttachment: (ws: string, id: string) =>
+    call<{ ok: boolean }>('DELETE', `/api/workspaces/${ws}/attachments/${id}`),
   send: (
     ws: string,
     m: {
@@ -126,6 +149,7 @@ export const api = {
       subject?: string;
       urgent?: boolean;
       taskId?: string;
+      attachments?: Attachment[];
     },
   ) => call<Message>('POST', `/api/workspaces/${ws}/messages`, m),
   retryMessage: (id: string) => call<Message>('POST', `/api/messages/${id}/retry`),

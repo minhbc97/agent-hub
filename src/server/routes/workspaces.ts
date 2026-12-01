@@ -16,6 +16,7 @@ import { emit } from '../events.ts';
 import { ISOLATION } from '../../shared/contracts.ts';
 import { on } from '../http/router.ts';
 import { hasGitHead } from '../git.ts';
+import { deleteWorkspaceAttachments } from '../attachments.ts';
 
 on('GET', '/api/workspaces', () => listWorkspaces());
 
@@ -62,5 +63,6 @@ on('DELETE', '/api/workspaces/:ws', (_q, _r, p) => {
   const ws = needWorkspace(p.ws!);
   if (listAgents(ws.id).some((a) => isAgentRunning(a.id))) throw new HttpError(409, 'errors.workspaceHasRunningAgents');
   deleteWorkspace(ws.id);
+  deleteWorkspaceAttachments(ws.id);
   return { ok: true };
 });

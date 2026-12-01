@@ -9,6 +9,7 @@ import {
   api,
   type Agent,
   type AgentStatus,
+  type Attachment,
   type Message,
   type Meta,
   type Task,
@@ -25,6 +26,7 @@ export interface OutgoingMessage {
   toId: string;
   body: string;
   taskId: string | null;
+  attachments: Attachment[];
   createdAt: string;
 }
 
@@ -236,6 +238,7 @@ export function HubProvider({ children }: { children: ReactNode }) {
         toId: input.to,
         body: input.body,
         taskId: input.taskId ?? null,
+        attachments: input.attachments ?? [],
         createdAt: new Date().toISOString(),
       };
       setOutgoing((current) => [...current, item]);

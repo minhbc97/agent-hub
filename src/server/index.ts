@@ -1,9 +1,10 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
-import { openDb } from './db.ts';
+import { openDb, referencedAttachmentIds } from './db.ts';
 import { startBus } from './bus.ts';
 import { handleApi } from './api.ts';
+import { PRUNE_INTERVAL_MS, pruneAttachments } from './attachments.ts';
 import { removeAllMcpConfigs } from './engines/claude-mcp.ts';
 import { checkForUpdate } from './update-check.ts';
 
@@ -70,6 +71,8 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal
 
 openDb();
 removeAllMcpConfigs();
+pruneAttachments(referencedAttachmentIds());
+setInterval(() => pruneAttachments(referencedAttachmentIds()), PRUNE_INTERVAL_MS).unref();
 startBus();
 // Loopback only: the hub runs commands on this machine.
 server.listen(PORT, '127.0.0.1', () => {

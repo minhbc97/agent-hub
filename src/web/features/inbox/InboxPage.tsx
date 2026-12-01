@@ -5,6 +5,7 @@ import {
   Bot,
   Check,
   CircleHelp,
+  ImageOff,
   List,
   Loader2,
   MessageSquareText,
@@ -20,18 +21,21 @@ import {
   ACT,
   AGENT_STATUS,
   api,
+  attachmentUrl,
   DECISION,
   HUB_ID,
   MESSAGE_STATUS,
   TASK_STATUS,
   USER_ID,
   type Agent,
+  type Attachment,
   type Message,
   type Task,
 } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { i18n, t } from '@/lib/i18n';
@@ -316,7 +320,11 @@ function ChannelList({
         title={a.name}
         badge={a.isOrchestrator ? <Badge variant="warning">{t('agents.orchestrator')}</Badge> : undefined}
         time={last ? timeOf(last.createdAt) : undefined}
-        detail={a.status === AGENT_STATUS.working ? t('agents.working') : (last?.body ?? a.role)}
+        detail={
+          a.status === AGENT_STATUS.working
+            ? t('agents.working')
+            : last?.body || (last?.attachments.length ? t('inbox.imageAttachment') : a.role)
+        }
       />
     );
   };
@@ -586,10 +594,17 @@ function MessageRow({
             )}
           </div>
         )}
-        {(m.subject || m.body) && (
+        {(m.subject || m.body || m.attachments.length > 0) && (
           <Bubble isMine={isMine}>
             {m.subject && <div className="font-medium">{m.subject}</div>}
             {m.body && <Markdown text={m.body} />}
+            {m.attachments.length > 0 && (
+              <MessageAttachments
+                workspaceId={m.workspaceId}
+                attachments={m.attachments}
+                hasText={Boolean(m.subject || m.body)}
+              />
+            )}
           </Bubble>
         )}
         {m.status === MESSAGE_STATUS.failed && h.agentById(m.toId) && (
@@ -668,6 +683,7 @@ function Bubble({
 
 /** Your message right after Enter, before the server has it: same bubble, plus a spinner. */
 function OutgoingRow({ message: o, showRecipient }: { message: OutgoingMessage; showRecipient: boolean }) {
+  const h = useHub();
   const nameOf = useNameOf();
   return (
     <div className="mt-3 flex flex-row-reverse gap-3 px-2 py-0.5">
@@ -682,7 +698,10 @@ function OutgoingRow({ message: o, showRecipient }: { message: OutgoingMessage; 
           isMine
         />
         <Bubble isMine isPending>
-          <Markdown text={o.body} />
+          {o.body && <Markdown text={o.body} />}
+          {o.attachments.length > 0 && h.ws && (
+            <MessageAttachments workspaceId={h.ws.id} attachments={o.attachments} hasText={Boolean(o.body)} />
+          )}
         </Bubble>
         <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
           <Loader2 className="size-3.5 animate-spin" />
@@ -690,6 +709,61 @@ function OutgoingRow({ message: o, showRecipient }: { message: OutgoingMessage; 
         </span>
       </div>
     </div>
+  );
+}
+
+function MessageAttachments({
+  workspaceId,
+  attachments,
+  hasText,
+}: {
+  workspaceId: string;
+  attachments: Attachment[];
+  hasText: boolean;
+}) {
+  return (
+    <div className={cn('flex flex-wrap gap-2', hasText && 'mt-2')}>
+      {attachments.map((a) => (
+        <AttachmentThumb key={a.id} workspaceId={workspaceId} attachment={a} />
+      ))}
+    </div>
+  );
+}
+
+function AttachmentThumb({ workspaceId, attachment: a }: { workspaceId: string; attachment: Attachment }) {
+  const [isExpired, setIsExpired] = useState(false);
+  const src = attachmentUrl(workspaceId, a.id);
+  if (isExpired) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-lg border bg-background/40 px-3 py-2 text-xs text-muted-foreground">
+        <ImageOff className="size-3.5 shrink-0" />
+        {t('inbox.imageExpired')}
+      </span>
+    );
+  }
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label={t('inbox.viewImage', { name: a.name })}
+          className="h-auto overflow-hidden rounded-lg border bg-background/40 p-0 hover:opacity-90"
+        >
+          <img
+            src={src}
+            alt={a.name}
+            loading="lazy"
+            onError={() => setIsExpired(true)}
+            className="max-h-60 max-w-64 object-contain"
+          />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-4xl border-0 bg-transparent p-0 shadow-none">
+        <DialogTitle className="sr-only">{a.name}</DialogTitle>
+        <img src={src} alt={a.name} className="max-h-[85vh] w-auto max-w-full rounded-lg object-contain" />
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -310,7 +310,11 @@
     "mcpNameFormat": "Tên MCP server chỉ gồm chữ, số, - và _, tối đa 64 ký tự.",
     "mcpValueUnsafe": "{{field}} có ký tự hub không truyền an toàn qua shell được (\" % ^ & | < > ! $ hoặc xuống dòng). Hãy thêm server này bằng CLI trong terminal.",
     "mcpServerExists": "{{engine}} đã có MCP server tên {{name}}.",
-    "mcpAddFailed": "{{engine}} không thêm được MCP server: {{detail}}"
+    "mcpAddFailed": "{{engine}} không thêm được MCP server: {{detail}}",
+    "attachmentTooLarge": "Ảnh vượt quá giới hạn {{maxMb}} MB.",
+    "attachmentUnsupportedType": "Chỉ hỗ trợ ảnh PNG, JPEG, WebP hoặc GIF.",
+    "attachmentLimitReached": "Mỗi tin nhắn tối đa {{max}} ảnh.",
+    "attachmentNotFound": "Không tìm thấy ảnh đính kèm."
   },
   "home": {
     "composer": "Giao việc cho {{name}}… Lead Agent sẽ chia cho đúng người.",
@@ -381,7 +385,12 @@
     "title": "Hộp thư",
     "urgent": "Gấp",
     "retry": "Thử lại",
-    "retryQueued": "Đã xếp hàng chạy lại."
+    "retryQueued": "Đã xếp hàng chạy lại.",
+    "attachImage": "Đính kèm ảnh",
+    "removeAttachment": "Gỡ ảnh",
+    "imageAttachment": "[Hình ảnh]",
+    "imageExpired": "Ảnh đã hết hạn",
+    "viewImage": "Xem ảnh {{name}}"
   },
   "nav": {
     "home": "Trang chủ",
@@ -573,14 +582,14 @@
     },
     "status": {
       "notInstalled": "Chưa cài",
-      "noSource": "Không có nguồn",
+      "noSource": "Sẵn sàng",
       "noReading": "Chưa có số liệu",
       "error": "Lỗi đọc",
       "notSignedIn": "Chưa đăng nhập"
     },
     "hint": {
       "notInstalled": "{{name}} chưa được cài trên máy này.",
-      "noSource": "{{name}} không báo phần trăm đã dùng. Hub chỉ biết khi hạn mức đã hết (đọc từ log của CLI).",
+      "noSource": "{{name}} đã sẵn sàng. CLI không báo phần trăm nên hub chỉ cảnh báo khi hết hạn mức (đọc từ log).",
       "noReading": "Chưa có số liệu từ {{name}}. Số liệu sẽ có sau lượt chạy tiếp theo.",
       "error": "Không đọc được hạn mức của {{name}}. Bấm làm mới để thử lại.",
       "notSignedIn": "{{name}} chưa đăng nhập trên máy này."

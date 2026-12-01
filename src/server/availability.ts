@@ -50,6 +50,10 @@ export function noteUsage(report: UsageReport, now = Date.now()) {
       blockEngine(usage.engine, `${usage.label} is not signed in`, now + QUOTA_RECHECK_MS);
       continue;
     }
+    if (usage.status === USAGE_STATUS.noSource) {
+      blocks.delete(usage.engine);
+      continue;
+    }
     if (usage.status !== USAGE_STATUS.ok) continue;
     readings.set(usage.engine, usage);
     const full = usage.windows.find((w) => w.usedPercent >= FULL_PERCENT && w.resetsAt);

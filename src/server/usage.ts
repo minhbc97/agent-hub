@@ -200,7 +200,7 @@ const ANTIGRAVITY_LOG_FILE = /^cli-(\d{4})\d{4}_\d{6}\.log$/;
  * and when a request was refused for quota, how long until it resets.
  */
 function readAntigravity(): Reading {
-  if (!existsSync(ANTIGRAVITY_LOG_DIR)) return { status: USAGE_STATUS.noSource, plan: null, windows: [] };
+  if (!existsSync(ANTIGRAVITY_LOG_DIR)) return { status: USAGE_STATUS.noReading, plan: null, windows: [] };
   const logs = readdirSync(ANTIGRAVITY_LOG_DIR)
     .filter((name) => ANTIGRAVITY_LOG_FILE.test(name))
     .sort()
@@ -233,7 +233,7 @@ export function parseAntigravityLogs(logs: { name: string; text: string }[], now
       plan: null,
       windows: [{ window: LIMIT_WINDOW.quota, usedPercent: 100, resetsAt: new Date(quotaResetsAt).toISOString() }],
     };
-  return { status: USAGE_STATUS.noSource, plan: null, windows: [] };
+  return { status: isSignedIn ? USAGE_STATUS.noSource : USAGE_STATUS.noReading, plan: null, windows: [] };
 }
 
 /** glog prefix `E1120 11:16:17.259359`: month, day and local time; the year comes from the file name. */

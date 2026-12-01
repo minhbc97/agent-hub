@@ -149,6 +149,17 @@ export interface Agent {
   status: AgentStatus;
 }
 
+export interface Attachment {
+  id: string;
+  name: string;
+  mime: string;
+}
+
+export const ALLOWED_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
+export type AllowedImageMime = (typeof ALLOWED_IMAGE_MIMES)[number];
+export const MAX_ATTACHMENTS_PER_MESSAGE = 6;
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+
 export interface Message {
   id: string;
   workspaceId: string;
@@ -166,6 +177,8 @@ export interface Message {
   taskId: string | null;
   /** Choices an agent offers with a needs_human question; the human may still answer freely. */
   options: string[];
+  /** Images attached by the user when sending the message. */
+  attachments: Attachment[];
   createdAt: string;
 }
 

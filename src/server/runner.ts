@@ -34,7 +34,8 @@ import { emit } from './events.ts';
 import { liveInput, type LiveInput } from './live-input.ts';
 import { openTerminal, type TerminalWriter } from './terminal.ts';
 import { enterTask, leaveTask, saveInterrupted } from './task-branch.ts';
-import { formatIncoming, preamble, type Brief } from './preamble.ts';
+import { formatIncoming, preamble, type AttachmentFile, type Brief } from './preamble.ts';
+import { attachmentPath, attachmentsDir } from './attachments.ts';
 import { isTaskBrief, taskBrief } from './workflow.ts';
 
 const HUB_URL = `http://127.0.0.1:${process.env.HUB_PORT ?? 4310}`;
@@ -183,7 +184,12 @@ async function takeTurn(
   const current = runsAs({ ...agent, activeEngine }, target);
   const missing = missingBriefs(current, batch);
   const formatted = batch.map((m) =>
-    formatIncoming(m.message, m.fromName, m.message.taskId ? getTask(m.message.taskId)?.key : undefined),
+    formatIncoming(
+      m.message,
+      m.fromName,
+      m.message.taskId ? getTask(m.message.taskId)?.key : undefined,
+      messageAttachmentFiles(m.message),
+    ),
   );
   const mail =
     formatted.length === 1
@@ -256,8 +262,17 @@ function taskAbout(message: Message): Task | undefined {
   return key ? findTaskByKey(message.workspaceId, key) : undefined;
 }
 
+function messageAttachmentFiles(m: Message): AttachmentFile[] {
+  return m.attachments.flatMap((a) => {
+    const path = attachmentPath(m.workspaceId, a);
+    return path ? [{ name: a.name, path }] : [];
+  });
+}
+
 function shownInput({ message, fromName }: Incoming): string {
-  return `${fromName}: ${message.body || message.subject}`;
+  const names = message.attachments.map((a) => `[image: ${a.name}]`).join(' ');
+  const text = [message.body || message.subject, names].filter(Boolean).join(' ');
+  return `${fromName}: ${text}`;
 }
 
 /** The task whose code the turn works on: the one assigned to the agent, when it has a worktree to put it in. */
@@ -396,13 +411,15 @@ async function runPrompt(
           liveTurns.set(agent.id, (incoming) => {
             const isSent = input.send(
               incoming.message.id,
-              `[${code}]\n${formatIncoming(incoming.message, incoming.fromName)}`,
+              `[${code}]\n${formatIncoming(incoming.message, incoming.fromName, undefined, messageAttachmentFiles(incoming.message))}`,
             );
             if (isSent) terminal.input(shownInput(incoming));
             return isSent;
           });
       }
-      const cmd = adapter.command(agent, { resumeId: agent.sessionId, extraDirs: [outbox] });
+      const wsAttachments = attachmentsDir(ws.id);
+      const extraDirs = existsSync(wsAttachments) ? [outbox, wsAttachments] : [outbox];
+      const cmd = adapter.command(agent, { resumeId: agent.sessionId, extraDirs });
       const out = await exec(
         cmd,
         adapter.formatInput?.(prompt) ?? prompt,
