@@ -5,6 +5,15 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-02
+
+### Changed
+
+- Restore missing @emnapi/core and @emnapi/runtime entries in package-lock.json
+- Add release helper script and isolate task-branch test repo in temp dir
+- Improve landing SEO, refresh demo assets, and harden macOS/Linux support
+- Read Antigravity quota from agy /usage and use real Codex/Antigravity icons
+
 ## [0.5.2] - 2026-12-02
 
 ### Changed
