@@ -325,13 +325,13 @@ for (const bad of ['npm test" & calc', 'echo $HOME', 'npm test:*', '%PATH%', 'a;
 // A git command the user allowed by name leaves the backstop; the others stay denied.
 db.updateAgent(writer.id, { allowedCommands: ['git merge'] });
 const merging = claude.command(db.getAgent(writer.id)!, { resumeId: null, extraDirs: [] });
-assert.match(merging, /--disallowedTools "Bash\(git push:\*\)" "Bash\(git rebase:\*\)"/);
+assert.match(merging, /--disallowedTools ["']Bash\(git push:\*\)["'] ["']Bash\(git rebase:\*\)["']/);
 assert.doesNotMatch(merging.split('--disallowedTools')[1]!, /git merge/);
 db.updateAgent(writer.id, { allowedCommands: ['npm test', 'git commit'] });
 const allowing = db.getAgent(writer.id)!;
 assert.match(
   claude.command(allowing, { resumeId: null, extraDirs: [] }),
-  /--allowedTools "Bash\(npm test:\*\)" "Bash\(git commit:\*\)" --disallowedTools/,
+  /--allowedTools ["']Bash\(npm test:\*\)["'] ["']Bash\(git commit:\*\)["'] --disallowedTools/,
 );
 assert.ok(
   !claude.command({ ...allowing, allowedCommands: [] }, { resumeId: null, extraDirs: [] }).includes('--allowedTools'),
