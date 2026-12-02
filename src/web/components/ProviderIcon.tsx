@@ -1,21 +1,26 @@
-import { CodeXml, Network, SquareTerminal } from 'lucide-react';
-import { siClaude, siGooglegemini, type SimpleIcon } from 'simple-icons';
+import { Network, SquareTerminal } from 'lucide-react';
+import { siClaude, type SimpleIcon } from 'simple-icons';
+import antigravityIcon from '@lobehub/icons-static-svg/icons/antigravity-color.svg';
+import codexIcon from '@lobehub/icons-static-svg/icons/codex-color.svg';
 import { ENGINE, type Engine } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-/**
- * Brand marks from simple-icons (CC0). OpenAI asked simple-icons to remove its logo, so Codex uses a Lucide
- * glyph instead of a redrawn mark; Antigravity is Google's Gemini-based CLI, so it shows the Gemini mark.
- */
+/** Brand marks: simple-icons (CC0) where it has one; it dropped OpenAI's, so Codex and Antigravity come from lobe-icons (MIT). */
 const BRAND: Partial<Record<Engine, SimpleIcon>> = {
   [ENGINE.claude]: siClaude,
-  [ENGINE.antigravity]: siGooglegemini,
+};
+const BRAND_IMAGE: Partial<Record<Engine, string>> = {
+  [ENGINE.codex]: codexIcon,
+  [ENGINE.antigravity]: antigravityIcon,
 };
 
 export function ProviderIcon({ engine, className }: { engine: Engine; className?: string }) {
+  const image = BRAND_IMAGE[engine];
+  // Colored marks keep their own gradients, so they render as images instead of a themed path.
+  if (image) return <img src={image} alt="" aria-hidden className={cn('size-4 shrink-0', className)} />;
   const brand = BRAND[engine];
   if (!brand) {
-    const Glyph = engine === ENGINE.codex ? CodeXml : engine === ENGINE.openrouter ? Network : SquareTerminal;
+    const Glyph = engine === ENGINE.openrouter ? Network : SquareTerminal;
     return <Glyph aria-hidden className={cn('size-4 shrink-0', className)} />;
   }
   return (

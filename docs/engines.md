@@ -115,8 +115,10 @@ agy --input-format stream-json --output-format stream-json [--model <m>] [--conv
 
 - Prompt đi qua stdin dạng stream-json, nên không bị giới hạn độ dài dòng lệnh như `-p=`.
 - Tham số mặc định: `--mode accept-edits`. Lần chạy đầu `agy` mở đăng nhập Google; không có lệnh login riêng.
-- Hạn mức: hub đọc 5 log mới nhất ở `~/.gemini/antigravity-cli/log/`. CLI chỉ báo khi đã hết quota
-  (`RESOURCE_EXHAUSTED ... Resets in ...`), nên hub biết giờ reset nhưng không biết phần trăm đã dùng.
+- Hạn mức: hub chạy `agy -p=/usage --output-format json` (lệnh slash, không tốn lượt model). Mỗi nhóm model
+  (Gemini; Claude và GPT) có giới hạn 5 giờ và tuần; mỗi khung hiện nhóm dùng nhiều hơn. Lệnh lỗi thì hub đọc
+  5 log mới nhất ở `~/.gemini/antigravity-cli/log/`, chỉ biết đã đăng nhập và giờ reset khi đã hết quota
+  (`RESOURCE_EXHAUSTED ... Resets in ...`).
 - Chưa đọc được context của lượt, nên session chỉ xoay theo số lượt hoặc khi nghỉ lâu.
 
 Kết quả dò CLI ở [cli-probe.md](cli-probe.md).
@@ -132,7 +134,7 @@ khác. Mỗi lượt nhận đúng một tin. Kết quả bước workflow vẫn
 ## Engine dự phòng
 
 `quotaPausePercent` của workspace (mặc định 100) coi engine là hết hạn mức từ phần trăm đó; khi có tin chờ, hub tự đọc
-lại hạn mức, tối đa mỗi phút một lần. Antigravity không báo phần trăm nên không dừng sớm được.
+lại hạn mức, tối đa mỗi phút một lần. Antigravity chỉ dừng sớm được khi `agy -p=/usage` đọc được.
 
 Mỗi agent chọn được `fallbackEngine` (Claude, Codex hoặc Antigravity) và `fallbackModel`. Khi engine chính hết hạn
 mức (đọc từ trang hạn mức hoặc từ lỗi của lượt), hub chạy tin bằng engine dự phòng; cả hai đều bị chặn thì tin chờ ở

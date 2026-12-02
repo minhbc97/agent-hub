@@ -1,6 +1,11 @@
 // Self-check for the plan-limit parsers (Claude Code get_usage answer, Codex rollout line).
 import assert from 'node:assert/strict';
-import { parseAntigravityLogs, parseClaudeUsageLine, parseCodexRolloutLine } from '../src/server/usage.ts';
+import {
+  parseAntigravityLogs,
+  parseAntigravityUsage,
+  parseClaudeUsageLine,
+  parseCodexRolloutLine,
+} from '../src/server/usage.ts';
 import {
   QUOTA_RECHECK_MS,
   blockEngine,
@@ -88,6 +93,47 @@ assert.equal(
   'notSignedIn',
 );
 assert.equal(parseAntigravityLogs([], 0).status, 'noReading');
+
+// `agy -p=/usage`: each window shows the most-used model group; an unused bucket (zero-time reset) reads as 0%.
+const agyUsage = JSON.stringify({
+  status: 'SUCCESS',
+  command: {
+    name: 'usage',
+    data: {
+      groups: [
+        {
+          name: 'Gemini Models',
+          buckets: [
+            { window: 'weekly', remaining_fraction: 0.64, reset_time: '2026-12-08T06:05:05Z' },
+            { window: '5h', remaining_fraction: 0.71, reset_time: '2026-12-02T07:22:11Z' },
+          ],
+        },
+        {
+          name: 'Claude and GPT models',
+          buckets: [
+            { window: 'weekly', remaining_fraction: 1, reset_time: '1970-01-01T00:00:00Z' },
+            { window: '5h', remaining_fraction: 0.2, reset_time: '2026-12-02T08:00:00Z' },
+          ],
+        },
+      ],
+    },
+  },
+});
+assert.deepEqual(parseAntigravityUsage(agyUsage, Date.UTC(2026, 11, 2, 7, 0, 0)), {
+  status: 'ok',
+  plan: null,
+  windows: [
+    { window: 'session', usedPercent: 80, resetsAt: '2026-12-02T08:00:00.000Z' },
+    { window: 'week', usedPercent: 36, resetsAt: '2026-12-08T06:05:05.000Z' },
+  ],
+});
+assert.deepEqual(
+  parseAntigravityUsage(agyUsage, Date.UTC(2026, 11, 9))?.windows.map((w) => w.usedPercent),
+  [0, 0],
+  'past resets read as 0%',
+);
+assert.equal(parseAntigravityUsage('not json', 0), null);
+assert.equal(parseAntigravityUsage('{"status":"ERROR"}', 0), null);
 
 // Quota errors: a known reset is used, an unknown one is retried later, other errors are not quota at all.
 const t0 = Date.UTC(2026, 10, 20, 4, 0, 0);
