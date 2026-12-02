@@ -1,6 +1,6 @@
 {
   "name": "quotahop",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "description": "Cut Claude Code baseline tokens ~80% (~49k→10k) & auto-switch to Codex/Antigravity on 5-hour quota limits. Local-first web UI for agent CLIs.",
   "keywords": [
