@@ -309,7 +309,7 @@ function AppHeader() {
   const latestVersion = h.meta?.latestVersion;
   const updateId = latestVersion ? `${UPDATE_SEEN_PREFIX}${latestVersion}` : null;
   const shouldShowUpdate = !!updateId && !hasSeen(updateId);
-  const updateCommand = 'npx @minhbc/agent-hub@latest';
+  const updateCommand = 'npx quotahop@latest';
   const copyUpdateCommand = () =>
     navigator.clipboard.writeText(updateCommand).then(
       () => toast.success(t('tasks.copied')),

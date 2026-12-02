@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const REGISTRY_URL = 'https://registry.npmjs.org/@minhbc/agent-hub/latest';
+const REGISTRY_URL = 'https://registry.npmjs.org/quotahop/latest';
 const REQUEST_TIMEOUT_MS = 5_000;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1_000;
 const DISABLE_ENV = 'AGENT_HUB_NO_UPDATE_CHECK';

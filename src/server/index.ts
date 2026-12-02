@@ -76,6 +76,6 @@ setInterval(() => pruneAttachments(referencedAttachmentIds()), PRUNE_INTERVAL_MS
 startBus();
 // Loopback only: the hub runs commands on this machine.
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`agent-hub ${PROD ? '(prod)' : '(dev)'} on http://127.0.0.1:${PORT}`);
+  console.log(`quotahop ${PROD ? '(prod)' : '(dev)'} on http://127.0.0.1:${PORT}`);
   void checkForUpdate();
 });

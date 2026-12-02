@@ -1,9 +1,10 @@
 {
-  "name": "@minhbc/agent-hub",
+  "name": "quotahop",
   "version": "0.5.3",
   "type": "module",
   "description": "Cut Claude Code baseline tokens ~80% (~49k→10k) & auto-switch to Codex/Antigravity on 5-hour quota limits. Local-first web UI for agent CLIs.",
   "keywords": [
+    "quotahop",
     "claude-code",
     "codex",
     "ai-agents",
@@ -20,15 +21,16 @@
   ],
   "license": "MIT",
   "author": "minhbc97",
-  "homepage": "https://minhbc97.github.io/agent-hub/",
+  "homepage": "https://minhbc97.github.io/quotahop/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/minhbc97/agent-hub.git"
+    "url": "git+https://github.com/minhbc97/quotahop.git"
   },
   "bugs": {
-    "url": "https://github.com/minhbc97/agent-hub/issues"
+    "url": "https://github.com/minhbc97/quotahop/issues"
   },
   "bin": {
+    "quotahop": "bin/agent-hub.js",
     "agent-hub": "bin/agent-hub.js"
   },
   "files": [

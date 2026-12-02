@@ -1,12 +1,12 @@
-# agent-hub
+# QuotaHop
 
-[English](README.md) | **Tiếng Việt** · [Website](https://minhbc97.github.io/agent-hub/)
+[English](README.md) | **Tiếng Việt** · [Website](https://minhbc97.github.io/quotahop/)
 
 **Giảm ~80% token nền cho Claude Code (~49k → ~10k) và tự động chuyển đổi engine khi hết quota 5 giờ — chạy 100% local trên Windows, macOS và Linux.**
 
-![Trang chủ Agent Hub: mỗi agent ngồi một bàn trong văn phòng nhìn từ trên xuống](site/assets/home.png)
+![Trang chủ QuotaHop: mỗi agent ngồi một bàn trong văn phòng nhìn từ trên xuống](site/assets/home.png)
 
-Agent Hub là giao diện web tự host cho các agent CLI bạn đang dùng (**Claude Code**, **Codex**, **Antigravity** hoặc lệnh tùy chỉnh). Hub giúp giảm lãng phí token nền và giữ công việc chạy tiếp khi chạm giới hạn quota 5 giờ:
+QuotaHop là giao diện web tự host cho các agent CLI bạn đang dùng (**Claude Code**, **Codex**, **Antigravity** hoặc lệnh tùy chỉnh). Hub giúp giảm lãng phí token nền và giữ công việc chạy tiếp khi chạm giới hạn quota 5 giờ:
 
 - **Giảm ~80% token nền cho Claude Code (Chế độ gọn)**: Mặc định `claude -p` nạp toàn bộ plugin, hook, skill và MCP ở cấp user (~49k token mỗi lần gọi). Chế độ gọn truyền `--strict-mcp-config`, `--setting-sources project,local` và chỉ giữ tool cốt lõi (~10k token), kèm chọn bật MCP riêng cho từng agent trên cả Claude Code và Codex.
 - **Tự động chuyển engine khi hết quota 5 giờ**: Đọc hạn mức trực tiếp từ từng CLI. Khi Claude, Codex hay Antigravity chạm ngưỡng bạn đặt, hub tự viết **sổ bàn giao (handoff)** và chuyển sang engine dự phòng — giữ nguyên git worktree của task — hoặc tạm giữ việc tới giờ reset.
@@ -23,7 +23,7 @@ Cần Node.js 24 trở lên và ít nhất một agent CLI đã cài và đăng 
 text.
 
 ```bash
-npx @minhbc/agent-hub@latest
+npx quotahop
 ```
 
 Mở <http://127.0.0.1:4310>. Tạo workspace (tên, đường dẫn repo, thư mục worktree nếu muốn), rồi tạo Lead Agent khi
@@ -32,7 +32,7 @@ popup hiện ra. Bấm **Chạy thử** trên agent để kiểm tra nó trả l
 Dữ liệu nằm ở `./data` trong thư mục bạn chạy lệnh. Muốn luôn dùng một chỗ cố định:
 
 ```bash
-npx @minhbc/agent-hub@latest --data "$HOME/.agent-hub"
+npx quotahop --data "$HOME/.quotahop"
 ```
 
 ## Tính năng

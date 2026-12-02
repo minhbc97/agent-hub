@@ -1,19 +1,19 @@
-# agent-hub
+# QuotaHop
 
-[![npm](https://img.shields.io/npm/v/@minhbc/agent-hub)](https://www.npmjs.com/package/@minhbc/agent-hub)
-[![license](https://img.shields.io/npm/l/@minhbc/agent-hub)](LICENSE)
-[![node](https://img.shields.io/node/v/@minhbc/agent-hub)](https://nodejs.org)
+[![npm](https://img.shields.io/npm/v/quotahop)](https://www.npmjs.com/package/quotahop)
+[![license](https://img.shields.io/npm/l/quotahop)](LICENSE)
+[![node](https://img.shields.io/node/v/quotahop)](https://nodejs.org)
 
-**English** | [Tiếng Việt](README.vi.md) · [Website](https://minhbc97.github.io/agent-hub/)
+**English** | [Tiếng Việt](README.vi.md) · [Website](https://minhbc97.github.io/quotahop/)
 
 **Cut Claude Code baseline tokens by ~80% (~49k → ~10k) and auto-switch engines on 5-hour quota limits — 100% local on Windows, macOS, and Linux.**
 
-![Agent Hub home screen: each agent at a desk in a top-down office](site/assets/home.png)
+![QuotaHop home screen: each agent at a desk in a top-down office](site/assets/home.png)
 
-Agent Hub is a self-hosted local web UI for the agent CLIs you already pay for (**Claude Code**, **Codex**, **Antigravity**, or any custom command). It stops your agents from burning through subscriptions on bloated context and keeps work moving when a 5-hour quota runs out:
+QuotaHop is a self-hosted local web UI for the agent CLIs you already pay for (**Claude Code**, **Codex**, **Antigravity**, or any custom command). It stops your agents from burning through subscriptions on bloated context and keeps work moving when a 5-hour quota runs out:
 
 - **~80% less Claude Code baseline overhead (Lean Mode)**: Headless `claude -p` loads user plugins, hooks, skills, and every MCP (~49k tokens per call). Lean Mode passes `--strict-mcp-config`, `--setting-sources project,local`, and core tools only (~10k tokens), with per-agent MCP selection for both Claude Code and Codex.
-- **Auto-failover on 5-hour quota limits**: Reads each CLI's usage limits. When Claude, Codex, or Antigravity hits your threshold, Agent Hub writes a **handoff note** and switches the agent to your fallback engine—keeping the task's git worktree intact—or holds work until reset.
+- **Auto-failover on 5-hour quota limits**: Reads each CLI's usage limits. When Claude, Codex, or Antigravity hits your threshold, QuotaHop writes a **handoff note** and switches the agent to your fallback engine—keeping the task's git worktree intact—or holds work until reset.
 - **Cache-aware session rotation**: Before context bloats or the 60-minute prompt cache expires, the agent writes a concise handoff note and starts the next session clean.
 - **Multi-agent team in isolated git worktrees**: Brief a Lead Agent, let it delegate tasks across agents via JSON outboxes (plain replies only go to you, never infinite loops), and review diffs before merging.
 
@@ -26,7 +26,7 @@ Requires Node.js 24+ and at least one agent CLI installed and signed in:
 [Antigravity](https://antigravity.google/docs/cli/install). An OpenRouter API key also works, for text-only agents.
 
 ```bash
-npx @minhbc/agent-hub@latest
+npx quotahop
 ```
 
 The hub checks npm for newer versions in the background and shows an update command when one is available.
@@ -37,7 +37,7 @@ agent when prompted. Click **Test run** on an agent to check that it answers in 
 Data is stored in `./data` under the folder you run the command from. To always use the same place:
 
 ```bash
-npx @minhbc/agent-hub@latest --data "$HOME/.agent-hub"
+npx quotahop --data "$HOME/.quotahop"
 ```
 
 ## Features

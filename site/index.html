@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Agent Hub — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex</title>
+    <title>QuotaHop — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex</title>
     <meta
       name="description"
       content="Cut Claude Code baseline tokens from ~49k to ~10k with Lean Mode, auto-switch to Codex or Antigravity on 5-hour quota limits with handoff notes, and run locally on Windows, macOS, and Linux."
@@ -11,32 +11,32 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
-    <link rel="canonical" href="https://minhbc97.github.io/agent-hub/" />
+    <link rel="canonical" href="https://minhbc97.github.io/quotahop/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Agent Hub" />
-    <meta property="og:url" content="https://minhbc97.github.io/agent-hub/" />
+    <meta property="og:site_name" content="QuotaHop" />
+    <meta property="og:url" content="https://minhbc97.github.io/quotahop/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="vi_VN" />
-    <meta property="og:title" content="Agent Hub — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex" />
+    <meta property="og:title" content="QuotaHop — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex" />
     <meta
       property="og:description"
       content="Cut Claude Code baseline tokens from ~49k to ~10k, auto-switch engines on 5-hour quota limits with handoff notes, and coordinate agent CLIs locally."
     />
-    <meta property="og:image" content="https://minhbc97.github.io/agent-hub/assets/home.png" />
+    <meta property="og:image" content="https://minhbc97.github.io/quotahop/assets/home.png" />
     <meta property="og:image:width" content="1440" />
     <meta property="og:image:height" content="900" />
     <meta
       property="og:image:alt"
-      content="Agent Hub local web UI showing Claude Code and Codex agents at desks with task board and quota monitoring"
+      content="QuotaHop local web UI showing Claude Code and Codex agents at desks with task board and quota monitoring"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Agent Hub — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex" />
+    <meta name="twitter:title" content="QuotaHop — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex" />
     <meta
       name="twitter:description"
       content="Cut Claude Code baseline tokens (~49k to ~10k) and auto-switch to Codex or Antigravity when 5-hour quotas run out. MIT open source."
     />
-    <meta name="twitter:image" content="https://minhbc97.github.io/agent-hub/assets/home.png" />
-    <meta name="twitter:image:alt" content="Agent Hub local web UI for Claude Code, Codex, and Antigravity" />
+    <meta name="twitter:image" content="https://minhbc97.github.io/quotahop/assets/home.png" />
+    <meta name="twitter:image:alt" content="QuotaHop local web UI for Claude Code, Codex, and Antigravity" />
     <link rel="icon" href="assets/agent-hub-mark.svg" type="image/svg+xml" />
     <script type="application/ld+json">
       {
@@ -44,16 +44,16 @@
         "@graph": [
           {
             "@type": "SoftwareApplication",
-            "name": "Agent Hub",
+            "name": "QuotaHop",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Windows, macOS, Linux",
             "softwareVersion": "0.5.3",
-            "url": "https://minhbc97.github.io/agent-hub/",
-            "downloadUrl": "https://www.npmjs.com/package/@minhbc/agent-hub",
-            "codeRepository": "https://github.com/minhbc97/agent-hub",
-            "license": "https://github.com/minhbc97/agent-hub/blob/main/LICENSE",
+            "url": "https://minhbc97.github.io/quotahop/",
+            "downloadUrl": "https://www.npmjs.com/package/quotahop",
+            "codeRepository": "https://github.com/minhbc97/quotahop",
+            "license": "https://github.com/minhbc97/quotahop/blob/main/LICENSE",
             "description": "Self-hosted local hub that cuts Claude Code baseline tokens by ~80% with Lean Mode, filters MCP servers per agent for Claude and Codex, and automatically switches engines with handoff notes when 5-hour quota limits are reached.",
-            "screenshot": "https://minhbc97.github.io/agent-hub/assets/home.png",
+            "screenshot": "https://minhbc97.github.io/quotahop/assets/home.png",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -78,7 +78,7 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "How does Agent Hub cut Claude Code baseline tokens by ~80%?",
+                "name": "How does QuotaHop cut Claude Code baseline tokens by ~80%?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "By default, headless Claude Code loads user-level plugins, skills, hooks, and every MCP server (~49k baseline tokens per call in a typical multi-MCP setup). Lean Mode passes --strict-mcp-config, --setting-sources project,local, and core tools only, cutting baseline overhead to ~10k tokens while letting you enable specific MCP servers per agent."
@@ -89,20 +89,20 @@
                 "name": "What happens when Claude Code or Codex hits its 5-hour quota limit?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Agent Hub reads each CLI's usage limits. When an engine reaches your configured quota threshold or returns a rate-limit error, the hub writes a handoff note and switches the agent to your chosen fallback engine (Claude, Codex, or Antigravity) while keeping the task's git worktree intact. If both engines are out of quota, messages wait in held status and resume automatically after reset."
+                  "text": "QuotaHop reads each CLI's usage limits. When an engine reaches your configured quota threshold or returns a rate-limit error, the hub writes a handoff note and switches the agent to your chosen fallback engine (Claude, Codex, or Antigravity) while keeping the task's git worktree intact. If both engines are out of quota, messages wait in held status and resume automatically after reset."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Does Agent Hub work on Windows, macOS, and Linux?",
+                "name": "Does QuotaHop work on Windows, macOS, and Linux?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Agent Hub requires Node.js 24+ and runs natively on Windows 11 (including an automatic per-turn workaround for Codex elevated sandbox hangs on Windows). macOS and Linux are supported as well, with native folder pickers via osascript, zenity, or kdialog."
+                  "text": "QuotaHop requires Node.js 24+ and runs natively on Windows 11 (including an automatic per-turn workaround for Codex elevated sandbox hangs on Windows). macOS and Linux are supported as well, with native folder pickers via osascript, zenity, or kdialog."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Does Agent Hub store my CLI credentials or send code to external servers?",
+                "name": "Does QuotaHop store my CLI credentials or send code to external servers?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "No. The server listens on 127.0.0.1 only, stores data in a local SQLite database, and reuses the sign-in your CLIs already have. Selected Claude MCP configs are written to a temporary file for the duration of a single turn and deleted immediately after."
@@ -624,14 +624,14 @@
       <div class="wrap bar">
         <a class="brand" href="#top">
           <span class="brand-mark"><img src="assets/agent-hub-mark.svg" alt="" width="22" height="22" /></span>
-          Agent Hub
+          QuotaHop
         </a>
         <a class="nav-link hide-sm" href="#features" data-i18n="navFeatures">Features</a>
         <a class="nav-link hide-sm" href="#faq" data-i18n="navFaq">FAQ</a>
-        <a class="nav-link hide-sm" href="https://github.com/minhbc97/agent-hub/tree/main/docs" data-i18n="navDocs"
+        <a class="nav-link hide-sm" href="https://github.com/minhbc97/quotahop/tree/main/docs" data-i18n="navDocs"
           >Docs</a
         >
-        <a class="nav-link" href="https://github.com/minhbc97/agent-hub">GitHub</a>
+        <a class="nav-link" href="https://github.com/minhbc97/quotahop">GitHub</a>
         <button class="icon-btn" id="lang" type="button" aria-label="Tiếng Việt">VI</button>
         <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">
           <svg
@@ -656,7 +656,7 @@
         <span class="tag" data-i18n="tag">Open source · Local-first · Windows / macOS / Linux</span>
         <h1 data-i18n="title">Cut Claude Code baseline tokens ~80% &amp; auto-switch on 5-hour quota</h1>
         <p class="lede" data-i18n="lede">
-          Agent Hub is a local web UI for Claude Code, Codex, and Antigravity. Lean Mode cuts Claude Code per-call
+          QuotaHop is a local web UI for Claude Code, Codex, and Antigravity. Lean Mode cuts Claude Code per-call
           overhead from ~49k to ~10k tokens, per-agent MCP filtering trims unused tools, and when a 5-hour quota runs
           out, your agent writes a handoff note and switches seamlessly to a fallback engine.
         </p>
@@ -677,12 +677,12 @@
           </div>
         </div>
         <div class="install">
-          <code id="cmd">npx @minhbc/agent-hub@latest</code>
+          <code id="cmd">npx quotahop</code>
           <button class="copy" type="button" data-copy="cmd" data-i18n="copy">Copy</button>
         </div>
         <p class="req" data-i18n="req">Needs Node.js 24+ and Claude Code, Codex, or Antigravity already signed in.</p>
         <div class="cta">
-          <a class="btn" href="https://github.com/minhbc97/agent-hub">
+          <a class="btn" href="https://github.com/minhbc97/quotahop">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path
                 d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"
@@ -690,7 +690,7 @@
             </svg>
             <span data-i18n="star">Star on GitHub</span>
           </a>
-          <a class="btn" href="https://www.npmjs.com/package/@minhbc/agent-hub">npm</a>
+          <a class="btn" href="https://www.npmjs.com/package/quotahop">npm</a>
         </div>
         <div class="shot">
           <img
@@ -699,7 +699,7 @@
             width="1440"
             height="900"
             data-i18n-alt="altHome"
-            alt="The Agent Hub home screen: each agent at a desk in a top-down office, with a task board in the meeting room"
+            alt="The QuotaHop home screen: each agent at a desk in a top-down office, with a task board in the meeting room"
           />
           <img
             class="shot-light"
@@ -707,7 +707,7 @@
             width="1440"
             height="900"
             data-i18n-alt="altHome"
-            alt="The Agent Hub home screen: each agent at a desk in a top-down office, with a task board in the meeting room"
+            alt="The QuotaHop home screen: each agent at a desk in a top-down office, with a task board in the meeting room"
           />
         </div>
       </div>
@@ -1048,7 +1048,7 @@
           </p>
           <div class="faq">
             <details open>
-              <summary data-i18n="q1">How does Agent Hub cut Claude Code baseline tokens by ~80%?</summary>
+              <summary data-i18n="q1">How does QuotaHop cut Claude Code baseline tokens by ~80%?</summary>
               <p data-i18n="a1">
                 By default, headless Claude Code loads user-level plugins, skills, hooks, and every MCP server (~49k
                 baseline tokens per call in a typical multi-MCP setup). Lean Mode passes --strict-mcp-config,
@@ -1059,24 +1059,22 @@
             <details>
               <summary data-i18n="q2">What happens when Claude Code or Codex hits its 5-hour quota limit?</summary>
               <p data-i18n="a2">
-                Agent Hub reads each CLI's usage limits. When an engine reaches your configured quota threshold or
+                QuotaHop reads each CLI's usage limits. When an engine reaches your configured quota threshold or
                 returns a rate-limit error, the hub writes a handoff note and switches the agent to your chosen fallback
                 engine (Claude, Codex, or Antigravity) while keeping the task's git worktree intact. If both engines are
                 out of quota, messages wait in held status and resume automatically after reset.
               </p>
             </details>
             <details>
-              <summary data-i18n="q3">Does Agent Hub work on Windows, macOS, and Linux?</summary>
+              <summary data-i18n="q3">Does QuotaHop work on Windows, macOS, and Linux?</summary>
               <p data-i18n="a3">
-                Agent Hub requires Node.js 24+ and is tested daily on Windows 11 (including an automatic per-turn
+                QuotaHop requires Node.js 24+ and is tested daily on Windows 11 (including an automatic per-turn
                 workaround for Codex elevated sandbox hangs on Windows). macOS and Linux are supported as well, with
                 native folder pickers via osascript, zenity, or kdialog.
               </p>
             </details>
             <details>
-              <summary data-i18n="q4">
-                Does Agent Hub store my CLI credentials or send code to external servers?
-              </summary>
+              <summary data-i18n="q4">Does QuotaHop store my CLI credentials or send code to external servers?</summary>
               <p data-i18n="a4">
                 No. The server listens on 127.0.0.1 only, stores data in a local SQLite database, and reuses the sign-in
                 your CLIs already have. Selected Claude MCP configs are written to a temporary file for the duration of
@@ -1091,7 +1089,7 @@
         <div class="wrap">
           <h2 data-i18n="finalTitle">Try it on your next task</h2>
           <div class="install">
-            <code id="cmd2">npx @minhbc/agent-hub@latest</code>
+            <code id="cmd2">npx quotahop</code>
             <button class="copy" type="button" data-copy="cmd2" data-i18n="copy">Copy</button>
           </div>
           <p class="req" data-i18n="finalReq">
@@ -1105,16 +1103,16 @@
       <div class="wrap foot">
         <span data-i18n="foot">MIT License · Avatars: DiceBear Micah (CC BY 4.0)</span>
         <nav>
-          <a href="https://github.com/minhbc97/agent-hub">GitHub</a>
-          <a href="https://www.npmjs.com/package/@minhbc/agent-hub">npm</a>
-          <a href="https://github.com/minhbc97/agent-hub/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/minhbc97/quotahop">GitHub</a>
+          <a href="https://www.npmjs.com/package/quotahop">npm</a>
+          <a href="https://github.com/minhbc97/quotahop/blob/main/CHANGELOG.md">Changelog</a>
         </nav>
       </div>
     </footer>
 
     <script>
       const VI = {
-        metaTitle: 'Agent Hub — Giảm ~80% token nền Claude Code & tự đổi engine khi hết quota 5 giờ',
+        metaTitle: 'QuotaHop — Giảm ~80% token nền Claude Code & tự đổi engine khi hết quota 5 giờ',
         metaDesc:
           'Giảm token nền Claude Code từ ~49k xuống ~10k với Chế độ gọn, tự chuyển sang Codex hoặc Antigravity khi hết quota 5 giờ kèm sổ bàn giao, chạy 100% local trên Windows, macOS và Linux.',
         navFeatures: 'Tính năng',
@@ -1122,7 +1120,7 @@
         navDocs: 'Tài liệu',
         tag: 'Mã nguồn mở · Chạy local · Windows / macOS / Linux',
         title: 'Giảm ~80% token nền Claude Code & tự đổi engine khi hết quota 5 giờ',
-        lede: 'Agent Hub là giao diện web chạy local cho Claude Code, Codex và Antigravity. Chế độ gọn giảm token nền mỗi lần gọi Claude Code từ ~49k xuống ~10k, lọc MCP theo từng agent, và khi hết quota 5 giờ thì tự viết sổ bàn giao rồi chuyển sang engine dự phòng.',
+        lede: 'QuotaHop là giao diện web chạy local cho Claude Code, Codex và Antigravity. Chế độ gọn giảm token nền mỗi lần gọi Claude Code từ ~49k xuống ~10k, lọc MCP theo từng agent, và khi hết quota 5 giờ thì tự viết sổ bàn giao rồi chuyển sang engine dự phòng.',
         p1Val: '~49k → ~10k token',
         p1Desc: 'Chế độ gọn cho Claude Code bỏ bớt plugin, hook và MCP thừa ở cấp user.',
         p2Val: 'Tự đổi khi hết quota 5 giờ',
@@ -1134,7 +1132,7 @@
         req: 'Cần Node.js 24 trở lên và Claude Code, Codex hoặc Antigravity đã đăng nhập sẵn.',
         star: 'Star trên GitHub',
         altHome:
-          'Trang chủ Agent Hub: mỗi agent ngồi một bàn trong văn phòng nhìn từ trên xuống, bảng công việc ở phòng họp',
+          'Trang chủ QuotaHop: mỗi agent ngồi một bàn trong văn phòng nhìn từ trên xuống, bảng công việc ở phòng họp',
         howTitle: 'Chạy được sau vài phút',
         howLede: 'Hub dùng lại đăng nhập sẵn có của các CLI, không cần dán API key.',
         step1Title: 'Khởi động hub',
@@ -1179,13 +1177,13 @@
         s5: 'Kiểm tra tự động duy nhất ra ngoài là tra phiên bản npm; tắt bằng AGENT_HUB_NO_UPDATE_CHECK=1. Agent OpenRouter đã cấu hình cũng gọi API OpenRouter.',
         faqTitle: 'Câu hỏi thường gặp',
         faqLede: 'Cơ chế tiết kiệm token, tự chuyển engine khi hết quota 5 giờ và chạy local.',
-        q1: 'Agent Hub giảm ~80% token nền cho Claude Code bằng cách nào?',
+        q1: 'QuotaHop giảm ~80% token nền cho Claude Code bằng cách nào?',
         a1: 'Mặc định Claude Code chạy headless sẽ nạp toàn bộ plugin, skill, hook và MCP ở cấp user (~49k token nền mỗi lần gọi khi cài nhiều MCP). Chế độ gọn truyền --strict-mcp-config, --setting-sources project,local và chỉ giữ các tool cốt lõi, giảm xuống ~10k token nền mà vẫn cho chọn bật riêng từng MCP cho mỗi agent.',
         q2: 'Chuyện gì xảy ra khi Claude Code hoặc Codex hết quota 5 giờ?',
-        a2: 'Agent Hub đọc hạn mức sử dụng của từng CLI. Khi engine chạm ngưỡng hạn mức bạn đặt hoặc trả về lỗi rate-limit, hub viết sổ bàn giao và tự chuyển agent sang engine dự phòng (Claude, Codex hoặc Antigravity) mà vẫn giữ nguyên git worktree của task. Nếu cả hai đều hết quota, tin chờ ở trạng thái held và tự chạy lại khi reset.',
-        q3: 'Agent Hub có chạy được trên Windows, macOS và Linux không?',
-        a3: 'Agent Hub cần Node.js 24+ và đã được kiểm thử hằng ngày trên Windows 11 (kèm cờ xử lý tự động lỗi treo sandbox elevated của Codex trên Windows). macOS và Linux cũng được hỗ trợ với hộp chọn thư mục gốc qua osascript, zenity hoặc kdialog.',
-        q4: 'Agent Hub có lưu tài khoản CLI hay gửi code ra server ngoài không?',
+        a2: 'QuotaHop đọc hạn mức sử dụng của từng CLI. Khi engine chạm ngưỡng hạn mức bạn đặt hoặc trả về lỗi rate-limit, hub viết sổ bàn giao và tự chuyển agent sang engine dự phòng (Claude, Codex hoặc Antigravity) mà vẫn giữ nguyên git worktree của task. Nếu cả hai đều hết quota, tin chờ ở trạng thái held và tự chạy lại khi reset.',
+        q3: 'QuotaHop có chạy được trên Windows, macOS và Linux không?',
+        a3: 'QuotaHop cần Node.js 24+ và đã được kiểm thử hằng ngày trên Windows 11 (kèm cờ xử lý tự động lỗi treo sandbox elevated của Codex trên Windows). macOS và Linux cũng được hỗ trợ với hộp chọn thư mục gốc qua osascript, zenity hoặc kdialog.',
+        q4: 'QuotaHop có lưu tài khoản CLI hay gửi code ra server ngoài không?',
         a4: 'Không. Server chỉ nghe 127.0.0.1, lưu dữ liệu vào SQLite cục bộ và dùng lại đăng nhập sẵn có của các CLI. Cấu hình MCP chọn cho Claude chỉ ghi vào file tạm trong đúng lượt chạy rồi xóa ngay.',
         finalTitle: 'Thử ngay với việc tiếp theo của bạn',
         finalReq: 'Giấy phép MIT. Đã chạy trên Windows 11; rất mong được báo lỗi trên macOS và Linux.',
