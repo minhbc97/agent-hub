@@ -1,12 +1,20 @@
 /** Code handover between worktree agents, on a real git repo with fake agents (no model calls). */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { ENGINE, ISOLATION, MESSAGE_STATUS, TASK_STATUS, TRIGGER_KIND } from '../src/shared/contracts.ts';
 
-const dataDir = resolve('data/test-task-branch');
-rmSync(dataDir, { recursive: true, force: true });
+// Keep the throwaway git repo outside the workspace so IDE/dev watchers never lock `.git/index` or `HEAD` on Windows.
+const dataDir = mkdtempSync(join(tmpdir(), 'agent-hub-task-branch-'));
+process.on('exit', () => {
+  try {
+    rmSync(dataDir, { recursive: true, force: true });
+  } catch {
+    /* best-effort cleanup of temp folder */
+  }
+});
 process.env.HUB_DATA = dataDir;
 const db = await import('../src/server/db.ts');
 const bus = await import('../src/server/bus.ts');
