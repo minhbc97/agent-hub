@@ -3,15 +3,116 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Agent Hub</title>
+    <title>Agent Hub — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex</title>
     <meta
       name="description"
-      content="Run Claude Code, Codex, Antigravity and other agent CLIs as one team, from a local web UI. One command: npx @minhbc/agent-hub@latest"
+      content="Cut Claude Code baseline tokens from ~49k to ~10k with Lean Mode, auto-switch to Codex or Antigravity on 5-hour quota limits with handoff notes, and run locally on Windows, macOS, and Linux."
     />
-    <meta property="og:title" content="Agent Hub" />
-    <meta property="og:description" content="Run the agent CLIs you already have as one team, from a local web UI." />
-    <meta property="og:image" content="assets/home.png" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href="https://minhbc97.github.io/agent-hub/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Agent Hub" />
+    <meta property="og:url" content="https://minhbc97.github.io/agent-hub/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="vi_VN" />
+    <meta property="og:title" content="Agent Hub — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex" />
+    <meta
+      property="og:description"
+      content="Cut Claude Code baseline tokens from ~49k to ~10k, auto-switch engines on 5-hour quota limits with handoff notes, and coordinate agent CLIs locally."
+    />
+    <meta property="og:image" content="https://minhbc97.github.io/agent-hub/assets/home.png" />
+    <meta property="og:image:width" content="1440" />
+    <meta property="og:image:height" content="900" />
+    <meta
+      property="og:image:alt"
+      content="Agent Hub local web UI showing Claude Code and Codex agents at desks with task board and quota monitoring"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Agent Hub — Cut Claude Code Tokens ~80% &amp; Auto-Failover to Codex" />
+    <meta
+      name="twitter:description"
+      content="Cut Claude Code baseline tokens (~49k to ~10k) and auto-switch to Codex or Antigravity when 5-hour quotas run out. MIT open source."
+    />
+    <meta name="twitter:image" content="https://minhbc97.github.io/agent-hub/assets/home.png" />
+    <meta name="twitter:image:alt" content="Agent Hub local web UI for Claude Code, Codex, and Antigravity" />
     <link rel="icon" href="assets/agent-hub-mark.svg" type="image/svg+xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Agent Hub",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows, macOS, Linux",
+            "softwareVersion": "0.5.1",
+            "url": "https://minhbc97.github.io/agent-hub/",
+            "downloadUrl": "https://www.npmjs.com/package/@minhbc/agent-hub",
+            "codeRepository": "https://github.com/minhbc97/agent-hub",
+            "license": "https://github.com/minhbc97/agent-hub/blob/main/LICENSE",
+            "description": "Self-hosted local hub that cuts Claude Code baseline tokens by ~80% with Lean Mode, filters MCP servers per agent for Claude and Codex, and automatically switches engines with handoff notes when 5-hour quota limits are reached.",
+            "screenshot": "https://minhbc97.github.io/agent-hub/assets/home.png",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "minhbc97",
+              "url": "https://github.com/minhbc97"
+            },
+            "featureList": [
+              "Claude Code Lean Mode cutting baseline overhead from ~49k to ~10k tokens",
+              "Automatic fallback engine switching on 5-hour quota limits (Claude Code, Codex, Antigravity)",
+              "Automatic handoff notes before context bloat or 60-minute prompt cache expiry",
+              "Per-agent MCP server selection for Claude Code and Codex",
+              "Isolated git worktree per agent with task branch diffs",
+              "Local-first SQLite storage listening on 127.0.0.1 only"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does Agent Hub cut Claude Code baseline tokens by ~80%?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "By default, headless Claude Code loads user-level plugins, skills, hooks, and every MCP server (~49k baseline tokens per call in a typical multi-MCP setup). Lean Mode passes --strict-mcp-config, --setting-sources project,local, and core tools only, cutting baseline overhead to ~10k tokens while letting you enable specific MCP servers per agent."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What happens when Claude Code or Codex hits its 5-hour quota limit?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Agent Hub reads each CLI's usage limits. When an engine reaches your configured quota threshold or returns a rate-limit error, the hub writes a handoff note and switches the agent to your chosen fallback engine (Claude, Codex, or Antigravity) while keeping the task's git worktree intact. If both engines are out of quota, messages wait in held status and resume automatically after reset."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Agent Hub work on Windows, macOS, and Linux?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Agent Hub requires Node.js 24+ and runs natively on Windows 11 (including an automatic per-turn workaround for Codex elevated sandbox hangs on Windows). macOS and Linux are supported as well, with native folder pickers via osascript, zenity, or kdialog."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Agent Hub store my CLI credentials or send code to external servers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The server listens on 127.0.0.1 only, stores data in a local SQLite database, and reuses the sign-in your CLIs already have. Selected Claude MCP configs are written to a temporary file for the duration of a single turn and deleted immediately after."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -184,17 +285,82 @@
       }
       h1 {
         margin: 24px auto 16px;
-        max-width: 15ch;
-        font-size: clamp(36px, 6vw, 64px);
-        line-height: 1.05;
+        max-width: 19ch;
+        font-size: clamp(34px, 5.2vw, 58px);
+        line-height: 1.08;
         letter-spacing: -0.035em;
         font-weight: 700;
       }
       .lede {
         margin: 0 auto;
-        max-width: 60ch;
+        max-width: 64ch;
         color: var(--muted);
         font-size: clamp(16px, 2vw, 19px);
+      }
+      .proofs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        max-width: 880px;
+        margin: 28px auto 0;
+        text-align: left;
+      }
+      .proof {
+        padding: 16px 18px;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        background: var(--card);
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+      .proof strong {
+        display: block;
+        font-size: 20px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+      .proof span {
+        display: block;
+        margin-top: 4px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .faq {
+        display: grid;
+        gap: 12px;
+        max-width: 820px;
+      }
+      .faq details {
+        padding: 16px 20px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+      }
+      .faq summary {
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .faq summary::-webkit-details-marker {
+        display: none;
+      }
+      .faq summary::after {
+        content: '+';
+        font-size: 20px;
+        line-height: 1;
+        color: var(--muted);
+        flex: none;
+      }
+      .faq details[open] summary::after {
+        content: '−';
+      }
+      .faq details p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 15px;
       }
       .install {
         display: flex;
@@ -461,6 +627,7 @@
           Agent Hub
         </a>
         <a class="nav-link hide-sm" href="#features" data-i18n="navFeatures">Features</a>
+        <a class="nav-link hide-sm" href="#faq" data-i18n="navFaq">FAQ</a>
         <a class="nav-link hide-sm" href="https://github.com/minhbc97/agent-hub/tree/main/docs" data-i18n="navDocs"
           >Docs</a
         >
@@ -486,17 +653,34 @@
 
     <main id="top">
       <div class="wrap hero">
-        <span class="tag" data-i18n="tag">Open source · runs on your machine</span>
-        <h1 data-i18n="title">Run your agent CLIs as one team</h1>
+        <span class="tag" data-i18n="tag">Open source · Local-first · Windows / macOS / Linux</span>
+        <h1 data-i18n="title">Cut Claude Code baseline tokens ~80% &amp; auto-switch on 5-hour quota</h1>
         <p class="lede" data-i18n="lede">
-          Agent Hub is a local web UI for Claude Code, Codex, Antigravity or any command. You brief the Lead Agent, it
-          hands parts of the work to the other agents, and you step in when one of them asks you something.
+          Agent Hub is a local web UI for Claude Code, Codex, and Antigravity. Lean Mode cuts Claude Code per-call
+          overhead from ~49k to ~10k tokens, per-agent MCP filtering trims unused tools, and when a 5-hour quota runs
+          out, your agent writes a handoff note and switches seamlessly to a fallback engine.
         </p>
+        <div class="proofs">
+          <div class="proof">
+            <strong data-i18n="p1Val">~49k → ~10k tokens</strong>
+            <span data-i18n="p1Desc">Claude Code Lean Mode drops unused user plugins, hooks, and MCP schemas.</span>
+          </div>
+          <div class="proof">
+            <strong data-i18n="p2Val">Auto 5-hour failover</strong>
+            <span data-i18n="p2Desc">Switch Claude ↔ Codex ↔ Antigravity mid-task with automatic handoff notes.</span>
+          </div>
+          <div class="proof">
+            <strong data-i18n="p3Val">100% local, zero keys</strong>
+            <span data-i18n="p3Desc"
+              >Reuses your signed-in CLIs on 127.0.0.1 + SQLite, with git worktree isolation.</span
+            >
+          </div>
+        </div>
         <div class="install">
           <code id="cmd">npx @minhbc/agent-hub@latest</code>
           <button class="copy" type="button" data-copy="cmd" data-i18n="copy">Copy</button>
         </div>
-        <p class="req" data-i18n="req">Needs Node.js 24+ and one agent CLI that is already signed in.</p>
+        <p class="req" data-i18n="req">Needs Node.js 24+ and Claude Code, Codex, or Antigravity already signed in.</p>
         <div class="cta">
           <a class="btn" href="https://github.com/minhbc97/agent-hub">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -559,10 +743,10 @@
 
       <section id="features">
         <div class="wrap">
-          <h2 data-i18n="featTitle">What it handles for you</h2>
+          <h2 data-i18n="featTitle">Save tokens, survive quota limits, ship faster</h2>
           <p class="section-lede" data-i18n="featLede">
-            Each message runs the CLI for one headless turn and resumes its session. Agents reach each other by writing
-            JSON files to their outbox, so plain replies never bounce between agents.
+            Each message runs the CLI for one headless turn and resumes its session. Agents talk via JSON files in their
+            outbox, so plain replies never bounce endlessly between agents.
           </p>
           <div class="features">
             <article>
@@ -574,13 +758,12 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <path d="m7 9 3 3-3 3M13 15h4" />
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
               </svg>
-              <h3 data-i18n="f1Title">The CLIs you already use</h3>
+              <h3 data-i18n="f1Title">Claude Code Lean Mode (~80% less overhead)</h3>
               <p data-i18n="f1">
-                Claude Code, Codex and Antigravity with session resume and per-turn tokens. OpenRouter for text-only
-                agents, or any command that reads stdin.
+                Cuts per-call baseline tokens from ~49k to ~10k by dropping user-level plugins, hooks, and unused MCP
+                tools via --strict-mcp-config.
               </p>
             </article>
             <article>
@@ -595,10 +778,10 @@
                 <path d="M12 2v4M12 18v4M4.9 4.9l2.9 2.9M16.2 16.2l2.9 2.9M2 12h4M18 12h4" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
-              <h3 data-i18n="f2Title">Quota-aware queue</h3>
+              <h3 data-i18n="f2Title">Auto-switch on 5-hour quota</h3>
               <p data-i18n="f2">
-                The hub reads each CLI's usage limits. When an engine runs out, work waits for the reset or moves to a
-                fallback engine you pick.
+                Reads each CLI's usage limits. When Claude, Codex, or Antigravity runs out of quota, work automatically
+                moves to your fallback engine or waits for the reset.
               </p>
             </article>
             <article>
@@ -613,10 +796,30 @@
                 <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
                 <path d="M14 3v6h6M8 13h8M8 17h5" />
               </svg>
-              <h3 data-i18n="f3Title">Handoff notes</h3>
+              <h3 data-i18n="f3Title">Handoff notes &amp; cache-aware rotation</h3>
               <p data-i18n="f3">
-                Before a session grows too long or its cache expires, the agent writes a short note. The next session
-                starts from that note instead of the whole history.
+                Before a session bloats or its 60-minute prompt cache expires, the agent writes a concise handoff note.
+                The next session—or fallback engine—starts fresh from that note.
+              </p>
+            </article>
+            <article>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M5.6 18.4l2.1-2.1M12 18v3M18.4 18.4l-2.1-2.1M18 12h3M18.4 5.6l-2.1 2.1"
+                />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <h3 data-i18n="f7Title">MCP per agent (Claude &amp; Codex)</h3>
+              <p data-i18n="f7">
+                Pick only the MCP servers each Claude or Codex agent needs—unused servers are disabled per turn without
+                editing your global CLI config.
               </p>
             </article>
             <article>
@@ -636,6 +839,7 @@
               <h3 data-i18n="f4Title">A git worktree per agent</h3>
               <p data-i18n="f4">
                 By default each agent works on its own copy of the repo, so two agents never edit the same file at once.
+                Task code follows the task across steps and engines.
               </p>
             </article>
             <article>
@@ -684,23 +888,6 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path
-                  d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M5.6 18.4l2.1-2.1M12 18v3M18.4 18.4l-2.1-2.1M18 12h3M18.4 5.6l-2.1 2.1"
-                />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              <h3 data-i18n="f7Title">MCP per agent</h3>
-              <p data-i18n="f7">Choose MCP servers for each Claude or Codex agent, or add a server from the hub.</p>
-            </article>
-            <article>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
                 <path d="M10 21h4" />
               </svg>
@@ -716,11 +903,14 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="M4 5h16v12H8l-4 4z" />
-                <path d="M8 9h8M8 13h5" />
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="m7 9 3 3-3 3M13 15h4" />
               </svg>
-              <h3 data-i18n="f9Title">In-app guides</h3>
-              <p data-i18n="f9">Coachmarks, a getting-started list and setup tips for each agent.</p>
+              <h3 data-i18n="f9Title">Multi-engine &amp; custom CLIs</h3>
+              <p data-i18n="f9">
+                Built-in adapters for Claude Code, Codex, Antigravity, OpenRouter API, or any custom command reading
+                stdin.
+              </p>
             </article>
           </div>
         </div>
@@ -850,7 +1040,54 @@
         </div>
       </section>
 
-      <section class="alt final">
+      <section id="faq" class="alt">
+        <div class="wrap">
+          <h2 data-i18n="faqTitle">Frequently asked questions</h2>
+          <p class="section-lede" data-i18n="faqLede">
+            How token savings, 5-hour quota failover, and local execution actually work.
+          </p>
+          <div class="faq">
+            <details open>
+              <summary data-i18n="q1">How does Agent Hub cut Claude Code baseline tokens by ~80%?</summary>
+              <p data-i18n="a1">
+                By default, headless Claude Code loads user-level plugins, skills, hooks, and every MCP server (~49k
+                baseline tokens per call in a typical multi-MCP setup). Lean Mode passes --strict-mcp-config,
+                --setting-sources project,local, and core tools only, cutting baseline overhead to ~10k tokens while
+                letting you enable specific MCP servers per agent.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="q2">What happens when Claude Code or Codex hits its 5-hour quota limit?</summary>
+              <p data-i18n="a2">
+                Agent Hub reads each CLI's usage limits. When an engine reaches your configured quota threshold or
+                returns a rate-limit error, the hub writes a handoff note and switches the agent to your chosen fallback
+                engine (Claude, Codex, or Antigravity) while keeping the task's git worktree intact. If both engines are
+                out of quota, messages wait in held status and resume automatically after reset.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="q3">Does Agent Hub work on Windows, macOS, and Linux?</summary>
+              <p data-i18n="a3">
+                Agent Hub requires Node.js 24+ and is tested daily on Windows 11 (including an automatic per-turn
+                workaround for Codex elevated sandbox hangs on Windows). macOS and Linux are supported as well, with
+                native folder pickers via osascript, zenity, or kdialog.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="q4">
+                Does Agent Hub store my CLI credentials or send code to external servers?
+              </summary>
+              <p data-i18n="a4">
+                No. The server listens on 127.0.0.1 only, stores data in a local SQLite database, and reuses the sign-in
+                your CLIs already have. Selected Claude MCP configs are written to a temporary file for the duration of
+                a single turn and deleted immediately after.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
         <div class="wrap">
           <h2 data-i18n="finalTitle">Try it on your next task</h2>
           <div class="install">
@@ -877,14 +1114,24 @@
 
     <script>
       const VI = {
+        metaTitle: 'Agent Hub — Giảm ~80% token nền Claude Code & tự đổi engine khi hết quota 5 giờ',
+        metaDesc:
+          'Giảm token nền Claude Code từ ~49k xuống ~10k với Chế độ gọn, tự chuyển sang Codex hoặc Antigravity khi hết quota 5 giờ kèm sổ bàn giao, chạy 100% local trên Windows, macOS và Linux.',
         navFeatures: 'Tính năng',
+        navFaq: 'Hỏi đáp',
         navDocs: 'Tài liệu',
-        tag: 'Mã nguồn mở · chạy trên máy bạn',
-        title: 'Chạy các agent CLI như một team',
-        lede: 'Agent Hub là giao diện web chạy local cho Claude Code, Codex, Antigravity hoặc lệnh bất kỳ. Bạn giao việc cho Lead Agent, nó chia cho các agent khác, còn bạn chỉ vào cuộc khi có agent hỏi.',
+        tag: 'Mã nguồn mở · Chạy local · Windows / macOS / Linux',
+        title: 'Giảm ~80% token nền Claude Code & tự đổi engine khi hết quota 5 giờ',
+        lede: 'Agent Hub là giao diện web chạy local cho Claude Code, Codex và Antigravity. Chế độ gọn giảm token nền mỗi lần gọi Claude Code từ ~49k xuống ~10k, lọc MCP theo từng agent, và khi hết quota 5 giờ thì tự viết sổ bàn giao rồi chuyển sang engine dự phòng.',
+        p1Val: '~49k → ~10k token',
+        p1Desc: 'Chế độ gọn cho Claude Code bỏ bớt plugin, hook và MCP thừa ở cấp user.',
+        p2Val: 'Tự đổi khi hết quota 5 giờ',
+        p2Desc: 'Chuyển Claude ↔ Codex ↔ Antigravity giữa chừng kèm sổ bàn giao tự động.',
+        p3Val: '100% local, không cần API key',
+        p3Desc: 'Dùng lại đăng nhập sẵn của CLI trên 127.0.0.1 + SQLite, cách ly bằng git worktree.',
         copy: 'Sao chép',
         copied: 'Đã chép',
-        req: 'Cần Node.js 24 trở lên và một agent CLI đã đăng nhập sẵn.',
+        req: 'Cần Node.js 24 trở lên và Claude Code, Codex hoặc Antigravity đã đăng nhập sẵn.',
         star: 'Star trên GitHub',
         altHome:
           'Trang chủ Agent Hub: mỗi agent ngồi một bàn trong văn phòng nhìn từ trên xuống, bảng công việc ở phòng họp',
@@ -896,27 +1143,27 @@
         step2: 'Tạo workspace cho dự án, rồi tạo Lead Agent. Thêm các agent khác, mỗi agent một vai trò và một engine.',
         step3Title: 'Giao việc cho Lead Agent',
         step3: 'Lead Agent chia mục tiêu thành task và giao đi. Kết quả cần bạn quyết sẽ nằm ở mục "Cần bạn".',
-        featTitle: 'Hub lo giúp bạn những gì',
+        featTitle: 'Tiết kiệm token, vượt giới hạn quota, làm việc liên tục',
         featLede:
-          'Mỗi tin nhắn chạy CLI một lượt headless và nối tiếp session. Agent nhắn cho nhau bằng file JSON trong outbox, nên câu trả lời thường không bị chuyền qua lại giữa các agent.',
-        f1Title: 'Dùng các CLI bạn đang có',
-        f1: 'Claude Code, Codex và Antigravity, có resume session và token từng lượt. OpenRouter cho agent chỉ trả lời text, hoặc lệnh bất kỳ đọc prompt từ stdin.',
-        f2Title: 'Hàng đợi biết hạn mức',
-        f2: 'Hub đọc hạn mức của từng CLI. Engine nào hết quota thì việc chờ đến giờ reset, hoặc chuyển sang engine dự phòng bạn chọn.',
-        f3Title: 'Sổ bàn giao',
-        f3: 'Trước khi session quá dài hoặc cache hết hạn, agent viết một ghi chú ngắn. Session sau bắt đầu từ ghi chú đó thay vì đọc lại toàn bộ lịch sử.',
+          'Mỗi tin nhắn chạy CLI một lượt headless và nối tiếp session. Agent nhắn cho nhau bằng file JSON trong outbox, nên câu trả lời thường không bị chuyền qua lại vô tận.',
+        f1Title: 'Chế độ gọn cho Claude Code (giảm ~80% nền)',
+        f1: 'Giảm token nền mỗi lần gọi từ ~49k xuống ~10k bằng cách tắt plugin, hook cấp user và chỉ nạp tool cốt lõi qua --strict-mcp-config.',
+        f2Title: 'Tự đổi engine khi hết quota 5 giờ',
+        f2: 'Đọc hạn mức trực tiếp từ từng CLI. Khi Claude, Codex hay Antigravity hết quota, việc tự chuyển sang engine dự phòng hoặc chờ tới giờ reset.',
+        f3Title: 'Sổ bàn giao & xoay session theo cache',
+        f3: 'Trước khi session phình to hoặc prompt cache 60 phút hết hạn, agent viết sổ bàn giao ngắn. Session sau — hoặc engine dự phòng — bắt đầu gọn từ sổ đó.',
+        f7Title: 'MCP riêng cho từng agent (Claude & Codex)',
+        f7: 'Chỉ bật những server MCP mà mỗi agent Claude hoặc Codex thực sự cần; các server khác bị tắt riêng cho từng lượt mà không sửa config chung.',
         f4Title: 'Mỗi agent một git worktree',
-        f4: 'Mặc định mỗi agent làm trên bản sao repo riêng, nên hai agent không bao giờ sửa cùng một file một lúc.',
+        f4: 'Mặc định mỗi agent làm trên bản sao repo riêng nên không giẫm chân nhau. Code của task tự đi theo task qua từng bước và khi đổi engine.',
         f5Title: 'Loop guard',
         f5: 'Sau một số tin agent→agent liên tiếp mà không có người chen vào, chuỗi tin dừng lại và chờ bạn bấm thử lại.',
         f6Title: 'Công việc và quy trình',
         f6: 'Board từ TODO đến DONE, và quy trình có bước duyệt, "trả lại" về bước trước, chạy theo lịch cron.',
-        f7Title: 'MCP riêng cho từng agent',
-        f7: 'Chọn server MCP cho từng agent Claude hoặc Codex, hoặc thêm server ngay trong hub.',
         f8Title: 'Thông báo',
         f8: 'Nhận thông báo hệ thống về việc quan trọng khi tab hub không được nhìn.',
-        f9Title: 'Hướng dẫn trong app',
-        f9: 'Coachmark, danh sách Bắt đầu và mẹo cấu hình theo từng agent.',
+        f9Title: 'Đa engine & CLI tùy chỉnh',
+        f9: 'Adapter sẵn cho Claude Code, Codex, Antigravity, OpenRouter API, hoặc bất kỳ lệnh tùy chỉnh nào đọc prompt qua stdin.',
         seeTitle: 'Biết ngay ai đang làm gì',
         seeLede: 'Giao diện tiếng Việt và tiếng Anh, sáng và tối.',
         altTasks: 'Board công việc với các cột TODO, DOING, REVIEW, BLOCKED, DONE',
@@ -930,6 +1177,16 @@
         s3: 'Agent Claude không chạy git push, merge hay rebase trừ khi đúng lệnh đó có trong Lệnh được phép của agent.',
         s4: 'Codex chạy trong sandbox workspace-write, cờ chỉ truyền cho từng lượt.',
         s5: 'Kiểm tra tự động duy nhất ra ngoài là tra phiên bản npm; tắt bằng AGENT_HUB_NO_UPDATE_CHECK=1. Agent OpenRouter đã cấu hình cũng gọi API OpenRouter.',
+        faqTitle: 'Câu hỏi thường gặp',
+        faqLede: 'Cơ chế tiết kiệm token, tự chuyển engine khi hết quota 5 giờ và chạy local.',
+        q1: 'Agent Hub giảm ~80% token nền cho Claude Code bằng cách nào?',
+        a1: 'Mặc định Claude Code chạy headless sẽ nạp toàn bộ plugin, skill, hook và MCP ở cấp user (~49k token nền mỗi lần gọi khi cài nhiều MCP). Chế độ gọn truyền --strict-mcp-config, --setting-sources project,local và chỉ giữ các tool cốt lõi, giảm xuống ~10k token nền mà vẫn cho chọn bật riêng từng MCP cho mỗi agent.',
+        q2: 'Chuyện gì xảy ra khi Claude Code hoặc Codex hết quota 5 giờ?',
+        a2: 'Agent Hub đọc hạn mức sử dụng của từng CLI. Khi engine chạm ngưỡng hạn mức bạn đặt hoặc trả về lỗi rate-limit, hub viết sổ bàn giao và tự chuyển agent sang engine dự phòng (Claude, Codex hoặc Antigravity) mà vẫn giữ nguyên git worktree của task. Nếu cả hai đều hết quota, tin chờ ở trạng thái held và tự chạy lại khi reset.',
+        q3: 'Agent Hub có chạy được trên Windows, macOS và Linux không?',
+        a3: 'Agent Hub cần Node.js 24+ và đã được kiểm thử hằng ngày trên Windows 11 (kèm cờ xử lý tự động lỗi treo sandbox elevated của Codex trên Windows). macOS và Linux cũng được hỗ trợ với hộp chọn thư mục gốc qua osascript, zenity hoặc kdialog.',
+        q4: 'Agent Hub có lưu tài khoản CLI hay gửi code ra server ngoài không?',
+        a4: 'Không. Server chỉ nghe 127.0.0.1, lưu dữ liệu vào SQLite cục bộ và dùng lại đăng nhập sẵn có của các CLI. Cấu hình MCP chọn cho Claude chỉ ghi vào file tạm trong đúng lượt chạy rồi xóa ngay.',
         finalTitle: 'Thử ngay với việc tiếp theo của bạn',
         finalReq: 'Giấy phép MIT. Đã chạy trên Windows 11; rất mong được báo lỗi trên macOS và Linux.',
         foot: 'Giấy phép MIT · Avatar: DiceBear Micah (CC BY 4.0)',
@@ -951,16 +1208,22 @@
       };
 
       // English is the markup itself; keep it so switching back needs no second dictionary.
-      const EN = {};
+      const EN = {
+        metaTitle: document.title,
+        metaDesc: document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '',
+      };
       document.querySelectorAll('[data-i18n]').forEach((el) => (EN[el.dataset.i18n] = el.textContent.trim()));
       document.querySelectorAll('[data-i18n-alt]').forEach((el) => (EN[el.dataset.i18nAlt] = el.alt));
       EN.copied = 'Copied';
 
       let lang = store.get('lang') ?? (navigator.language.startsWith('vi') ? 'vi' : 'en');
       const langButton = document.getElementById('lang');
+      const metaDescEl = document.querySelector('meta[name="description"]');
       function applyLang() {
         const dict = lang === 'vi' ? VI : EN;
         document.documentElement.lang = lang;
+        document.title = dict.metaTitle;
+        if (metaDescEl) metaDescEl.setAttribute('content', dict.metaDesc);
         document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = dict[el.dataset.i18n]));
         document.querySelectorAll('[data-i18n-alt]').forEach((el) => (el.alt = dict[el.dataset.i18nAlt]));
         langButton.textContent = lang === 'vi' ? 'EN' : 'VI';

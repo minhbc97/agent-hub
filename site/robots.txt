@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://minhbc97.github.io/agent-hub/sitemap.xml

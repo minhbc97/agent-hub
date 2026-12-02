@@ -2,17 +2,18 @@
 
 [English](README.md) | **Tiếng Việt** · [Website](https://minhbc97.github.io/agent-hub/)
 
+**Giảm ~80% token nền cho Claude Code (~49k → ~10k) và tự động chuyển đổi engine khi hết quota 5 giờ — chạy 100% local trên Windows, macOS và Linux.**
+
 ![Trang chủ Agent Hub: mỗi agent ngồi một bàn trong văn phòng nhìn từ trên xuống](site/assets/home.png)
 
-Hub tự host để chạy các agent CLI bạn đã có (Claude Code, Codex, Antigravity hoặc lệnh bất kỳ) như một team, có giao
-diện web chạy local. Bạn giao mục tiêu cho Lead Agent; nó chia việc cho các agent khác, còn bạn duyệt kết quả hoặc
-trả lời khi agent hỏi.
+Agent Hub là giao diện web tự host cho các agent CLI bạn đang dùng (**Claude Code**, **Codex**, **Antigravity** hoặc lệnh tùy chỉnh). Hub giúp giảm lãng phí token nền và giữ công việc chạy tiếp khi chạm giới hạn quota 5 giờ:
 
-Mỗi tin nhắn chạy CLI một lượt ở chế độ headless và nối session bằng id. Agent nhắn cho nhau bằng cách ghi file JSON vào
-thư mục outbox riêng. Câu trả lời thường chỉ bạn thấy, nên hai agent không thể trả lời qua lại vô tận. Dữ liệu là một
-file SQLite trên máy bạn, server chỉ nghe `127.0.0.1`, và hub không đọc đăng nhập của CLI. Với Claude, cấu hình MCP
-được chọn cho agent (có thể chứa token) chỉ được chép vào file riêng trong lượt chạy. Thêm server MCP sẽ chạy lệnh
-`mcp add` của CLI với các giá trị bạn nhập; hub không giữ bản sao. Nếu cấu hình agent OpenRouter, prompt được gửi tới API OpenRouter.
+- **Giảm ~80% token nền cho Claude Code (Chế độ gọn)**: Mặc định `claude -p` nạp toàn bộ plugin, hook, skill và MCP ở cấp user (~49k token mỗi lần gọi). Chế độ gọn truyền `--strict-mcp-config`, `--setting-sources project,local` và chỉ giữ tool cốt lõi (~10k token), kèm chọn bật MCP riêng cho từng agent trên cả Claude Code và Codex.
+- **Tự động chuyển engine khi hết quota 5 giờ**: Đọc hạn mức trực tiếp từ từng CLI. Khi Claude, Codex hay Antigravity chạm ngưỡng bạn đặt, hub tự viết **sổ bàn giao (handoff)** và chuyển sang engine dự phòng — giữ nguyên git worktree của task — hoặc tạm giữ việc tới giờ reset.
+- **Xoay session theo prompt cache**: Trước khi context phình to hoặc cache 60 phút hết hạn, agent viết sổ bàn giao ngắn để session sau bắt đầu gọn nhẹ.
+- **Điều phối nhiều agent trong git worktree riêng**: Giao mục tiêu cho Lead Agent, chia task qua outbox JSON (câu trả lời thường chỉ gửi cho bạn nên không lặp vô tận), xem diff trước khi tự merge.
+
+Dữ liệu là một file SQLite trên máy bạn, server chỉ nghe `127.0.0.1`, và hub không đọc đăng nhập của CLI. Với Claude, cấu hình MCP được chọn cho agent chỉ được chép vào file tạm trong lượt chạy rồi xóa ngay. Nếu cấu hình agent OpenRouter, prompt được gửi tới API OpenRouter.
 
 ## Bắt đầu nhanh
 

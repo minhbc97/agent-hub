@@ -6,18 +6,18 @@
 
 **English** | [Tiếng Việt](README.vi.md) · [Website](https://minhbc97.github.io/agent-hub/)
 
+**Cut Claude Code baseline tokens by ~80% (~49k → ~10k) and auto-switch engines on 5-hour quota limits — 100% local on Windows, macOS, and Linux.**
+
 ![Agent Hub home screen: each agent at a desk in a top-down office](site/assets/home.png)
 
-A self-hosted hub that runs the agent CLIs you already have (Claude Code, Codex, Antigravity, or any command) as one
-team, with a local web UI. You give the lead agent a goal; it hands parts of the work to other agents, and you review
-the results or answer when an agent asks you something.
+Agent Hub is a self-hosted local web UI for the agent CLIs you already pay for (**Claude Code**, **Codex**, **Antigravity**, or any custom command). It stops your agents from burning through subscriptions on bloated context and keeps work moving when a 5-hour quota runs out:
 
-Each message runs the CLI for one headless turn and resumes the session by id. Agents talk to each other by writing
-JSON files into their own outbox folder. Plain output goes to you only, so two agents can't reply to each other
-forever. Data is a SQLite file on your machine, the server listens on `127.0.0.1` only, and the hub never reads your
-CLI sign-ins. For Claude, MCP servers selected for an agent are copied to a private config file for that turn only;
-adding an MCP server runs the CLI's `mcp add` command with the values you entered, and the hub keeps no copy. If you
-configure an OpenRouter agent, its prompts are sent to the OpenRouter API.
+- **~80% less Claude Code baseline overhead (Lean Mode)**: Headless `claude -p` loads user plugins, hooks, skills, and every MCP (~49k tokens per call). Lean Mode passes `--strict-mcp-config`, `--setting-sources project,local`, and core tools only (~10k tokens), with per-agent MCP selection for both Claude Code and Codex.
+- **Auto-failover on 5-hour quota limits**: Reads each CLI's usage limits. When Claude, Codex, or Antigravity hits your threshold, Agent Hub writes a **handoff note** and switches the agent to your fallback engine—keeping the task's git worktree intact—or holds work until reset.
+- **Cache-aware session rotation**: Before context bloats or the 60-minute prompt cache expires, the agent writes a concise handoff note and starts the next session clean.
+- **Multi-agent team in isolated git worktrees**: Brief a Lead Agent, let it delegate tasks across agents via JSON outboxes (plain replies only go to you, never infinite loops), and review diffs before merging.
+
+Data stays in a local SQLite file, the server listens on `127.0.0.1` only, and the hub never reads your CLI sign-ins. For Claude, selected MCP configs are copied to a temporary file for that turn only and deleted immediately after. If you configure an OpenRouter agent, its prompts are sent to the OpenRouter API.
 
 ## Quick start
 

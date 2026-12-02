@@ -56,8 +56,11 @@ export const EMPTY_USAGE: TurnUsage = {
   costUsd: 0,
 };
 
-/** Quote one argument for cmd.exe / sh when spawned with shell: true. */
+const IS_WINDOWS = process.platform === 'win32';
+
+/** Quote one argument for cmd.exe (Windows) or POSIX sh when spawned with shell: true. */
 export function q(arg: string): string {
   if (/^[\w@%+=:,./\-]+$/.test(arg)) return arg;
+  if (!IS_WINDOWS) return `'${arg.replace(/'/g, "'\\''")}'`;
   return `"${arg.replace(/"/g, '\\"')}"`;
 }

@@ -17,6 +17,12 @@ const server = spawn(process.execPath, [tsxCli, serverEntry, '--prod', ...proces
   env: { ...process.env, NODE_OPTIONS: nodeOptions },
 });
 
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(signal, () => {
+    if (server.exitCode === null && !server.killed) server.kill(signal);
+  });
+}
+
 server.on('exit', (code) => {
   process.exitCode = code ?? 1;
 });

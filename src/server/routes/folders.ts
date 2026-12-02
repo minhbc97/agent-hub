@@ -46,6 +46,7 @@ function pickerCommands(mode: PickerMode, initialDir: string): PickerCommand[] {
       ];
     }
     case 'linux': {
+      if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) return [];
       const zenityArgs = isFile ? ['--file-selection'] : ['--file-selection', '--directory'];
       if (initialDir) zenityArgs.push(`--filename=${initialDir.endsWith(sep) ? initialDir : initialDir + sep}`);
       const kdialogArgs = isFile
@@ -65,7 +66,10 @@ async function pickPath(mode: PickerMode, initialDir: string): Promise<string | 
   for (const command of pickerCommands(mode, initialDir)) {
     try {
       const { stdout } = await run(command.file, command.args, { windowsHide: true, maxBuffer: 4096 });
-      return stdout.replace(/\r?\n$/, '') || null;
+      const raw = stdout.replace(/\r?\n$/, '');
+      if (!raw) return null;
+      // macOS osascript returns a trailing slash for folders (e.g. /Users/alice/repo/).
+      return process.platform !== 'win32' && raw.length > 1 && raw.endsWith('/') ? raw.slice(0, -1) : raw;
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
       if (code === 'ENOENT') continue;
